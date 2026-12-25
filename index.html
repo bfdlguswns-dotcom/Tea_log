@@ -1,0 +1,3630 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="티 로그" />
+  <meta name="theme-color" content="#2f3e34" />
+  <title>티 로그 — 다회 우림 타이머 &amp; 시음 기록장</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f4f5f0;
+      --surface: #ffffff;
+      --surface-alt: #f8f9f5;
+      --primary: #2f3e34;
+      --primary-hover: #3b4d41;
+      --accent: #6b8e4e;
+      --accent-dark: #4f6d37;
+      --accent-soft: #e6efe0;
+      --teal: #3d6b5e;
+      --teal-soft: #e0f0eb;
+      --blue: #3b6978;
+      --blue-soft: #e4f0f4;
+      --rose-soft: #f5f2eb;
+      --rose-border: #dfd9cc;
+      --rose-pill: #e6efe0;
+      --rose-btn: #4f6d37;
+      --text: #222b25;
+      --text-muted: #657268;
+      --border: #dce1d8;
+      --danger: #b9382c;
+      --success: #2f7d4d;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(47, 62, 52, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 92px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(47, 62, 52, 0.22);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 720px;
+      margin: 0 auto;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 11px;
+      color: #c8d3c9;
+    }
+
+    .date-badge {
+      font-size: 12px;
+      background: rgba(255,255,255,0.14);
+      padding: 6px 11px;
+      border-radius: 999px;
+      color: #f4f5f0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .badge-teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .badge-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* ==================== 레시피북 허브 ==================== */
+    .recipe-hub-shell {
+      background: #ecefe7;
+      border: 1px solid #d4dccd;
+      color: var(--primary);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(47, 62, 52, 0.08);
+    }
+
+    .recipe-hub-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .recipe-hub-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+
+    .recipe-hub-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-new-recipe {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(107, 142, 78, 0.28);
+    }
+
+    .btn-new-recipe:active { transform: scale(0.97); }
+
+    .recipe-search-wrap {
+      position: relative;
+      margin-bottom: 11px;
+    }
+
+    .recipe-search-wrap input {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 14px 11px 40px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    .recipe-search-ico {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .recipe-filter-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+
+    .recipe-filter-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .recipe-filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .recipe-filter-chip.add-cat-pill {
+      border: 1.5px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .cat-del-x {
+      font-size: 11px;
+      opacity: 0.7;
+      padding: 0 2px;
+    }
+
+    .cat-add-drawer {
+      display: none;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 12px;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .cat-add-drawer.open { display: flex; }
+
+    .recipe-big-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .recipe-big-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 15px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .recipe-big-card:hover {
+      border-color: var(--accent);
+    }
+
+    .recipe-big-card.selected {
+      border-color: var(--accent);
+      background: #f6faf2;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .rbc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .rbc-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .rbc-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .rbc-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .rbc-badge-wash {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .rbc-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .rbc-specs {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 5px;
+    }
+
+    .rbc-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rbc-stat {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    .rbc-actions { display: flex; gap: 5px; }
+    .rbc-edit, .rbc-del {
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+    }
+    .rbc-edit {
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid #c9dbb9;
+    }
+    .rbc-del {
+      color: var(--danger);
+      background: #fdf2f0;
+      border: 1px solid #ecc6c1;
+    }
+    .rbc-del.confirm {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ==================== 타이머 콘솔 ==================== */
+    .timer-box {
+      background: linear-gradient(155deg, #223027, #34483a);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(47, 62, 52, 0.24);
+      border: 2px solid transparent;
+      position: relative;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .timer-box.alarm-flash {
+      border-color: #a9d18e;
+      box-shadow: 0 0 0 4px rgba(169, 209, 142, 0.35), 0 10px 28px rgba(107, 142, 78, 0.45);
+    }
+
+    .countdown-54321 {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -44%) scale(0.84);
+      z-index: 20;
+      font-size: 112px;
+      font-weight: 900;
+      line-height: 0.9;
+      color: #d4e8b4;
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.12s ease, transform 0.15s ease;
+    }
+    .countdown-54321.visible { opacity: 0.96; transform: translate(-50%, -46%) scale(1); }
+    .countdown-54321.pop { transform: translate(-50%, -48%) scale(1.1); }
+
+    .ble-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ble-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e4ebe5;
+    }
+
+    .ble-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8a9a8d;
+    }
+    .ble-dot.connected { background: #6ee7b7; box-shadow: 0 0 8px #6ee7b7; }
+    .ble-dot.sim { background: #93c5fd; box-shadow: 0 0 8px #93c5fd; }
+
+    .ble-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    .btn-ble {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ble-connect { background: #4f6d37; color: #fff; }
+    .btn-ble-connect.connected { background: #2f7d4d; }
+    .btn-ble-tare { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-ble-sim { background: rgba(147, 197, 253, 0.22); color: #dbeafe; border: 1px solid rgba(147, 197, 253, 0.35); }
+
+    .sim-drawer {
+      display: none;
+      background: rgba(20, 40, 32, 0.45);
+      border: 1px solid rgba(169, 209, 142, 0.35);
+      border-radius: 12px;
+      padding: 9px;
+      margin-bottom: 12px;
+    }
+    .sim-drawer.open { display: block; }
+    .sim-drawer-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #c8e3b2;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .sim-btns { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; }
+    .btn-sim-act {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* 다회 우림 포수 바 */
+    .steep-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255,255,255,0.09);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .steep-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+    }
+    .steep-pills::-webkit-scrollbar { display: none; }
+
+    .steep-pill {
+      flex: 0 0 auto;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #e4ebe5;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .steep-pill.active {
+      background: #d4e8b4;
+      color: #1f2e24;
+      border-color: #d4e8b4;
+      font-weight: 900;
+    }
+    .steep-pill.wash {
+      border-style: dashed;
+      color: #fde68a;
+    }
+    .steep-pill.wash.active {
+      background: #fde68a;
+      color: #451a03;
+      border-color: #fde68a;
+    }
+
+    .wash-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e4ebe5;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .wash-toggle input { accent-color: #fde68a; width: 14px; height: 14px; }
+
+    .timer-stage {
+      font-size: 13.5px;
+      color: #d4e8b4;
+      font-weight: 800;
+      margin-bottom: 4px;
+      min-height: 20px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      align-items: center;
+      margin: 6px 0 12px;
+    }
+    @media (max-width: 440px) {
+      .telemetry-grid { grid-template-columns: 1fr; }
+    }
+
+    .timer-display {
+      font-size: 62px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+      line-height: 1.02;
+    }
+
+    .timer-meta-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d8e9cc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-meta-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .timer-progress {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .timer-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #a9d18e;
+      transition: width 0.25s linear;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: inherit;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-sage { background: #a9d18e; color: #1b281f; flex: 1.6; font-weight: 900; }
+    .btn-next-steep { background: #fde68a; color: #3b2806; flex: 1.2; font-weight: 800; }
+    .btn-ghost-light { background: rgba(255,255,255,0.15); color: #fff; flex: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 13px; font-size: 14.5px; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; font-size: 13px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-danger-sm { background: #fceaea; color: var(--danger); padding: 6px 10px; font-size: 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+
+    .timer-audio-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      flex-wrap: wrap;
+    }
+    .btn-sound-pill {
+      background: rgba(255,255,255,0.12);
+      color: #f4f5f0;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 레시피 프리셋 필 */
+    .preset-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .preset-pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+    .preset-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+
+    .step-list { display: flex; flex-direction: column; gap: 5px; }
+    .step-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .step-item.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* 레시피 에디터 */
+    .recipe-editor {
+      background: var(--surface-alt);
+      border: 1.5px dashed var(--accent);
+      border-radius: 12px;
+      padding: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+    .recipe-editor.open { display: block; }
+
+    /* 폼 공통 */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 480px) {
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .grid-3 > .field:last-child { grid-column: span 2; }
+    }
+
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .calc-pill {
+      background: var(--teal-soft);
+      border: 1px solid #b5d6cc;
+      color: var(--teal);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* 관능 평가 슬라이더 */
+    .slider-row {
+      display: grid;
+      grid-template-columns: 98px 1fr 34px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .slider-row span.lbl { font-size: 12.5px; font-weight: 700; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .slider-row span.val {
+      font-size: 13px;
+      font-weight: 800;
+      text-align: right;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 8px;
+    }
+
+    /* 맛 노트 진입 배너 */
+    .flavor-entry-banner {
+      background: var(--rose-soft);
+      border: 1.5px solid var(--rose-border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin: 12px 0 6px;
+      cursor: pointer;
+    }
+    .flavor-entry-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .flavor-entry-title { font-size: 14.5px; font-weight: 800; color: var(--primary); }
+    .flavor-entry-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .flavor-write-pill {
+      background: var(--rose-pill);
+      color: var(--accent-dark);
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 6px 13px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+    .flavor-selected-preview { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .flavor-chip-mini {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid rgba(34,43,37,0.1);
+    }
+
+    /* 맛 노트 모달 */
+    .flavor-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 43, 37, 0.55);
+      z-index: 80;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .flavor-modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .flavor-modal-backdrop.open { align-items: center; padding: 16px; }
+    }
+    .flavor-modal-sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90dvh;
+      background: #f9faf6;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .flavor-modal-sheet { border-radius: 22px; }
+    }
+    .flavor-modal-header {
+      padding: 16px 18px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .flavor-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .flavor-modal-body { padding: 0 18px 16px; overflow-y: auto; flex: 1; }
+    .flavor-cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+    .flavor-cat-tab {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .flavor-cat-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+    .flavor-tags-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .flavor-tag-btn {
+      border: 1.5px solid transparent;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .flavor-tag-btn.selected {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .flavor-modal-footer {
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: #f9faf6;
+    }
+
+    /* 칩 */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* 차잎 보관함 */
+    .photo-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .photo-box img { max-width: 100%; max-height: 160px; border-radius: 8px; }
+    .leaf-item {
+      display: flex;
+      gap: 11px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .leaf-item:first-child { border-top: none; }
+    .leaf-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .leaf-body { flex: 1; min-width: 0; }
+    .leaf-name { font-weight: 800; font-size: 15px; color: var(--primary); }
+    .leaf-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* 기록 카드 */
+    .log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .log-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .log-specs { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+    .spec-chip {
+      font-size: 11.5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-weight: 600;
+    }
+    .score-high { background: #dcfce7; color: #166534; font-weight: 800; padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+    .score-mid { background: #fef3c7; color: #92400e; font-weight: 800; padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+
+    /* 유통기한 상태 강조 */
+    .log-card.exp-warn {
+      border: 2px solid #eab308;
+      background: #fefce8;
+    }
+    .log-card.exp-danger {
+      border: 2px solid #dc2626;
+      background: #fef2f2;
+    }
+    .exp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .exp-badge-ok {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #c9dbb9;
+    }
+    .exp-badge-warn {
+      background: #fef08a;
+      color: #854d0e;
+      border: 1px solid #eab308;
+    }
+    .exp-badge-danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #dc2626;
+    }
+
+    /* 하단 5개 탭 */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 105;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+    .toast.show { opacity: 1; }
+
+    /* ---- 통계 · 복원 ---- */
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .stat-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; }
+    .stat-box b { display: block; font-size: 19px; color: var(--primary); }
+    .stat-box span { font-size: 11px; color: var(--text-muted); }
+    .stat-sec { font-size: 12.5px; font-weight: 800; color: var(--primary); margin: 14px 0 6px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 5px 0; }
+    .bar-label { width: 92px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 10px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 6px; }
+    .bar-val { width: 74px; flex: none; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .restore-panel { display: none; margin-top: 10px; }
+    .restore-panel.open { display: block; }
+    .restore-panel textarea { min-height: 110px; font-size: 12px; }
+    #statsBody { display: none; }
+    #statsBody.open { display: block; }
+
+    /* ---- 알림 · 추천 · 비교 ---- */
+    .notice { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff7e6; border: 1px solid #f0d9a8; color: #6b4e12; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 10px; line-height: 1.45; }
+    .notice-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+    .notice-x { background: none; border: none; font-size: 15px; color: inherit; cursor: pointer; padding: 4px 6px; }
+    .best-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--accent-soft); border: 1px solid var(--rose-border); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; margin: -2px 0 12px; line-height: 1.5; }
+    .best-box .btn { width: auto; flex: none; }
+    .badge-low { background: #fceaea; color: var(--danger); }
+    .cmp-pick { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+    .cmp-pick input { width: auto; margin: 0; }
+    .cmp-bar { display: none; position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 30; align-items: center; justify-content: space-between; gap: 8px; background: var(--primary); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 13px; box-shadow: var(--shadow); }
+    .cmp-bar.show { display: flex; }
+    .cmp-bar .btn { width: auto; }
+    .cmp-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1200; display: none; align-items: flex-end; justify-content: center; }
+    .cmp-backdrop.open { display: flex; }
+    .cmp-sheet { background: var(--surface); width: 100%; max-width: 640px; max-height: 88vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .cmp-table th, .cmp-table td { padding: 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .cmp-table th { color: var(--text-muted); font-weight: 700; width: 26%; }
+    .cmp-table td { width: 37%; }
+    .cmp-diff { background: var(--accent-soft); }
+    .cmp-win { font-weight: 800; color: var(--accent-dark); }
+    .cmp-delta { font-size: 11px; color: var(--text-muted); margin-left: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🍵</div>
+        <div>
+          <h1>티 로그</h1>
+          <p>다회 우림 타이머 · 시음 기록장</p>
+        </div>
+      </div>
+      <div class="date-badge" id="todayBadge"></div>
+    </div>
+  </header>
+
+  <main>
+    <div id="appNotices"></div>
+    <!-- ==================== 1. 📖 레시피북 탭 ==================== -->
+    <section id="tab-recipes" class="tab-panel">
+      <div class="recipe-hub-shell">
+        <div class="recipe-hub-top">
+          <div>
+            <h2 class="recipe-hub-title">레시피북 (다법 가이드)</h2>
+            <div class="recipe-hub-sub">카드를 누르면 우림 타이머와 추출 세팅에 즉시 적용됩니다</div>
+          </div>
+          <button type="button" class="btn-new-recipe" onclick="openCustomRecipeFromHub()">+ 새 레시피</button>
+        </div>
+
+        <div class="recipe-search-wrap">
+          <span class="recipe-search-ico">🔍</span>
+          <input type="text" id="recipeHubSearch" placeholder="차 이름 · 다구 · 카테고리 찾기" oninput="renderRecipeHub()" />
+        </div>
+
+        <div class="recipe-filter-row" id="recipeFilterRow"></div>
+
+        <div class="cat-add-drawer" id="catAddDrawer">
+          <input type="text" id="newHubCategoryInput" placeholder="새 카테고리 이름 (예: 황차, 말차, 야생차)" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomRecipeCategory();}" />
+          <button type="button" class="btn-new-recipe" style="padding:8px 12px;" onclick="addCustomRecipeCategory()">추가</button>
+          <button type="button" class="recipe-filter-chip" onclick="toggleCatAddDrawer(false)">취소</button>
+        </div>
+
+        <div class="recipe-big-list" id="recipeBigList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ⏱️ 우림 타이머 탭 (기본) ==================== -->
+    <section id="tab-brew" class="tab-panel active">
+      <div class="timer-box" id="timerBox">
+        <div class="countdown-54321" id="countdownOverlay" aria-live="assertive"></div>
+
+        <!-- 다회 우림 포수 바 -->
+        <div class="steep-bar">
+          <div class="steep-pills" id="steepPills"></div>
+          <label class="wash-toggle">
+            <input type="checkbox" id="chkWash" onchange="toggleWashOption()" />
+            <span>세차(5초)</span>
+          </label>
+        </div>
+
+        <div class="timer-stage" id="timerStage">1포 · 추천 20초</div>
+
+        <div class="timer-display" id="timerDisplay" style="margin: 8px 0 4px;">00:20</div>
+        <div class="timer-meta-pills">
+          <span class="timer-meta-pill">목표 <strong id="scaleTarget">120</strong>mL</span>
+          <span class="timer-meta-pill">수온 <strong id="scaleTemp">70</strong>℃</span>
+        </div>
+
+        <div class="timer-progress">
+          <div class="timer-progress-bar" id="timerProgressBar"></div>
+        </div>
+
+        <div class="timer-controls">
+          <button type="button" class="btn btn-sage" id="btnStartPause" onclick="toggleTimer()">▶ 우림 시작</button>
+          <button type="button" class="btn btn-next-steep" onclick="nextSteep()">다음 포수 →</button>
+          <button type="button" class="btn btn-ghost-light" onclick="resetTimer()">↺ 초기화</button>
+        </div>
+
+        <div class="timer-audio-bar">
+          <span style="font-size:11.5px; color:#d4e8b4; font-weight:700;" id="activeRecipeLabel">우전 녹차</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-sound-pill" onclick="testTeaAlarm()">🔊 알림음 테스트</button>
+            <button type="button" class="btn-sound-pill" id="btnMuteToggle" onclick="toggleMute()">🔔 소리 켜짐</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 레시피 가이드 & 커스텀 등록 -->
+      <div class="card">
+        <div class="card-title">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>포수별 우림 가이드</span>
+            <span class="badge" id="selectedPresetNameBadge">우전 녹차</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchTabByName('recipes')">📖 전체보기</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleRecipeEditor()">+ 내 레시피</button>
+          </div>
+        </div>
+
+        <div class="preset-pills" id="presetPills"></div>
+        <div class="step-list" id="stepList"></div>
+
+        <!-- 나만의 레시피 에디터 -->
+        <div class="recipe-editor" id="recipeEditor">
+          <div style="font-size:13.5px; font-weight:800; margin-bottom:10px; color:var(--primary);" id="recipeEditorTitle">✨ 나만의 차 레시피 등록</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>레시피 이름</label>
+              <input type="text" id="newRecName" placeholder="예: 알리산 청심우롱" />
+            </div>
+            <div class="field">
+              <label>카테고리</label>
+              <select id="newRecCat">
+                <option value="녹차">녹차</option>
+                <option value="백차">백차</option>
+                <option value="청차(우롱)">청차(우롱)</option>
+                <option value="홍차">홍차</option>
+                <option value="흑차(보이)">흑차(보이)</option>
+                <option value="허브/블렌드">허브/블렌드</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>다구</label>
+              <input type="text" id="newRecWare" value="개완" />
+            </div>
+            <div class="field">
+              <label>찻잎 (g)</label>
+              <input type="number" step="0.5" id="newRecDose" value="5" />
+            </div>
+            <div class="field">
+              <label>물량 (mL)</label>
+              <input type="number" id="newRecWater" value="150" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>수온 (℃)</label>
+              <input type="number" id="newRecTemp" value="95" />
+            </div>
+            <div class="field">
+              <label>포수별 시간(초, 쉼표 구분)</label>
+              <input type="text" id="newRecTimes" value="20, 25, 35, 50, 60" placeholder="예: 15, 20, 30, 45" />
+            </div>
+          </div>
+          <div class="field">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="newRecWash" style="width:auto;" />
+              <span>세차(5초) 포함 레시피</span>
+            </label>
+          </div>
+          <div class="field">
+            <label>한 줄 설명</label>
+            <input type="text" id="newRecDesc" placeholder="예: 꽃향기와 고소한 여운 강조" />
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnCancelEditRec" style="display:none;" onclick="cancelEditRecipe()">취소</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveCustomRecipe()">저장하고 적용</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우림 추출 세팅 & 시음 평가 폼 -->
+      <div class="card">
+        <div class="card-title">
+          <span>우림 세팅 &amp; 시음 평가</span>
+          <span class="badge badge-teal">8개 항목 평가</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>날씨</label>
+            <select id="brWeather">
+              <option value="맑음">☀️ 맑음</option>
+              <option value="구름많음">⛅ 구름많음</option>
+              <option value="흐림">☁️ 흐림</option>
+              <option value="비">🌧️ 비</option>
+              <option value="눈">❄️ 눈</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>습도 (%)</label>
+            <input type="number" id="brHumidity" placeholder="예: 45" />
+          </div>
+          <div class="field">
+            <label>수질</label>
+            <select id="brWaterType">
+              <option value="정수">정수</option>
+              <option value="연수(생수)">연수(생수)</option>
+              <option value="경수">경수</option>
+              <option value="끓인물">끓인물</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>차 이름</label>
+            <input type="text" id="brTeaName" list="leafNames" placeholder="예: 보성 우전 녹차" oninput="updateBestRecord()" />
+          </div>
+          <div class="field">
+            <label>다구</label>
+            <input type="text" id="brWare" placeholder="예: 개완, 유리다관, 자사호" />
+          </div>
+        </div>
+
+        <div id="bestRecordBox"></div>
+        <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-muted); margin:-4px 0 12px; cursor:pointer;">
+          <input type="checkbox" id="brDeductLeaf" checked style="width:auto;" /> 1포 기록 저장 시 찻잎 보관함 잔여량에서 사용량 차감 (이름이 같을 때)
+        </label>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>찻잎 (g)</label>
+            <input type="number" step="0.1" id="brDose" value="3" oninput="calcBrRatio()" />
+          </div>
+          <div class="field">
+            <label>물량 (mL)</label>
+            <input type="number" id="brWater" value="120" oninput="calcBrRatio()" />
+          </div>
+          <div class="field">
+            <label>수온 (℃)</label>
+            <input type="number" id="brTemp" value="70" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>비율 (자동)</label>
+            <div class="calc-pill" id="brRatioDisplay">1 : 40.0</div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>현재 포수</label>
+            <input type="text" id="brSteepText" value="1포" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>우림 시간</label>
+            <input type="text" id="brTimeText" value="00:20" />
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+        <div id="brSliders"></div>
+
+        <div class="score-summary">
+          <span style="font-size:13px; font-weight:700;">총평점 (10점 만점)</span>
+          <span style="font-size:18px; font-weight:900; color:var(--teal);" id="brAvgScore">7.0</span>
+        </div>
+
+        <div class="flavor-entry-banner" onclick="openFlavorModal('BREW')">
+          <div class="flavor-entry-top">
+            <div class="flavor-entry-title">맛 노트</div>
+            <button type="button" class="flavor-write-pill" id="brFlavorBtn" onclick="event.stopPropagation(); openFlavorModal('BREW')">적기</button>
+          </div>
+          <div class="flavor-entry-sub" id="brFlavorSub">느낀 향미를 최대 10개까지 골라 기록해요</div>
+          <div class="flavor-selected-preview" id="brFlavorPreview"></div>
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label>시음 메모</label>
+          <textarea id="brMemo" rows="2" placeholder="포수별 향 변화, 단맛·여운, 다음 우림 메모"></textarea>
+        </div>
+
+        <button type="button" class="btn btn-primary" style="margin-bottom:16px;" onclick="saveBrewLog()">🍵 우림 시음 기록 저장</button>
+
+      </div>
+    </section>
+
+    <!-- ==================== 3. 🧊 냉침/베리 탭 (우림 타이머와 분리) ==================== -->
+    <section id="tab-cold" class="tab-panel">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">
+          <span>냉침 · 말차 · 티베리에이션 기록</span>
+          <span class="badge badge-blue">6개 항목 평가</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>제조/기록 날짜</label>
+            <input type="date" id="cbDate" />
+          </div>
+          <div class="field">
+            <label>유통기한 (선택)</label>
+            <input type="date" id="cbExpDate" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>도구</label>
+          <input type="text" id="cbTool" placeholder="예: 냉침보틀, 차선, 쉐이커" />
+        </div>
+
+        <div class="field">
+          <label>종류 선택</label>
+          <div class="chips" id="cbTypeChips"></div>
+        </div>
+
+        <div class="field">
+          <label>차 이름</label>
+          <input type="text" id="cbTeaName" list="leafNames" placeholder="예: 루피시아 백도 우롱" />
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>찻잎/가루 (g)</label>
+            <input type="number" step="0.1" id="cbDose" value="5" oninput="calcCbRatio()" />
+          </div>
+          <div class="field">
+            <label>용매 종류</label>
+            <select id="cbLiquid">
+              <option value="물">물</option>
+              <option value="우유">우유</option>
+              <option value="오트밀크">오트밀크</option>
+              <option value="탄산수">탄산수</option>
+              <option value="물+얼음">물+얼음</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>용매 양 (mL)</label>
+            <input type="number" id="cbVolume" value="500" oninput="calcCbRatio()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>비율 (자동)</label>
+            <div class="calc-pill" id="cbRatioDisplay">1 : 100.0</div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>온도 / 시간</label>
+            <input type="text" id="cbTempTime" placeholder="예: 냉장 8시간 / 75℃ 격불" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>추가 재료 / 레시피 메모</label>
+          <input type="text" id="cbExtra" placeholder="예: 시럽 10mL, 레몬 슬라이스 1장" />
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+        <div id="cbSliders"></div>
+
+        <div class="score-summary">
+          <span style="font-size:13px; font-weight:700;">총평점 (10점 만점)</span>
+          <span style="font-size:18px; font-weight:900; color:var(--blue);" id="cbAvgScore">7.0</span>
+        </div>
+
+        <div class="flavor-entry-banner" onclick="openFlavorModal('COLD')">
+          <div class="flavor-entry-top">
+            <div class="flavor-entry-title">맛 노트</div>
+            <button type="button" class="flavor-write-pill" id="cbFlavorBtn" onclick="event.stopPropagation(); openFlavorModal('COLD')">적기</button>
+          </div>
+          <div class="flavor-entry-sub" id="cbFlavorSub">느낀 향미를 최대 10개까지 골라 기록해요</div>
+          <div class="flavor-selected-preview" id="cbFlavorPreview"></div>
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label>시음 메모</label>
+          <textarea id="cbMemo" rows="2" placeholder="청량감, 단맛 밸런스, 얼음 녹은 후 느낌 등"></textarea>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary" id="btnSaveCold" style="flex:2;" onclick="saveColdLog()">💾 냉침/베리 기록 저장</button>
+          <button type="button" class="btn btn-outline" id="btnCancelColdEdit" style="display:none; flex:1;" onclick="cancelColdEdit()">취소</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 🍃 차잎 보관함 탭 ==================== -->
+    <section id="tab-leaves" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>차잎(다엽) 등록</span>
+          <span class="badge" id="leafCount">0개</span>
+        </div>
+
+        <div class="photo-box" id="lfPhotoBox">차잎 / 패키지 사진 (선택)</div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('lfCam').click()">📷 사진 찍기</button>
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('lfAlbum').click()">🖼️ 앨범에서</button>
+        </div>
+        <input type="file" id="lfCam" accept="image/*" capture="environment" hidden onchange="loadLeafPhoto(this)" />
+        <input type="file" id="lfAlbum" accept="image/*" hidden onchange="loadLeafPhoto(this)" />
+
+        <div class="field">
+          <label>차 종류 (필수)</label>
+          <div class="chips" id="lfCatChips"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>상품명 (필수)</label>
+            <input type="text" id="lfName" placeholder="예: 보성 우전" />
+          </div>
+          <div class="field">
+            <label>산지 · 다원</label>
+            <input type="text" id="lfOrigin" placeholder="예: 전남 보성" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>채엽 연도 · 계절</label>
+            <input type="text" id="lfHarvest" placeholder="예: 2026 봄 우전" />
+          </div>
+          <div class="field">
+            <label>발효 / 배전 정도</label>
+            <input type="text" id="lfFerment" placeholder="예: 불발효 / 중배전" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>잔여량 (g)</label>
+            <input type="number" id="lfAmt" value="50" />
+          </div>
+          <div class="field">
+            <label>제다일 / 개봉일</label>
+            <input type="date" id="lfDate" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>보관 방식</label>
+          <div class="chips" id="lfStoreChips"></div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary" id="btnSaveLeaf" style="flex:2;" onclick="saveLeaf()">차잎 등록</button>
+          <button type="button" class="btn btn-outline" id="btnCancelLeafEdit" style="display:none; flex:1;" onclick="cancelLeafEdit()">취소</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>내 차잎 목록</span></div>
+        <div style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-muted); margin-bottom:10px; flex-wrap:wrap;">
+          <span>잔여</span>
+          <input type="number" id="lowStockG" min="0" step="1" style="width:72px; padding:6px 8px;" onchange="saveLowStockSetting()" />
+          <span>g 이하이면 부족 알림 (0 = 다 쓴 것만)</span>
+        </div>
+        <div id="leafList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 📒 기록 보관함 탭 ==================== -->
+    <section id="tab-archive" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>월별 시음 기록 보관함</span>
+          <span class="badge" id="archiveCountBadge">0건</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>기록 종류</label>
+            <select id="filterType" onchange="renderArchive()">
+              <option value="ALL">전체 보기</option>
+              <option value="BREW">우림 기록만</option>
+              <option value="COLD">냉침/베리만</option>
+              <option value="LEAF">차잎 등록만</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>월별 필터 (yyyy-MM)</label>
+            <select id="filterMonth" onchange="renderArchive()"></select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>검색 (차 이름 · 맛 단어 · 메모 · 다구)</label>
+          <input type="text" id="archiveSearch" placeholder="예: 복숭아, 우전, 개완 (띄어쓰기로 여러 단어)" oninput="renderArchive()" />
+        </div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>정렬</label>
+            <select id="archiveSort" onchange="renderArchive()">
+              <option value="NEW">최신순</option>
+              <option value="OLD">오래된 순</option>
+              <option value="HIGH">점수 높은 순</option>
+              <option value="LOW">점수 낮은 순</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>최소 평점</label>
+            <select id="archiveMinScore" onchange="renderArchive()">
+              <option value="0">전체</option>
+              <option value="7">7점 이상</option>
+              <option value="8">8점 이상</option>
+              <option value="9">9점 이상</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="exportCSV()">📥 엑셀(CSV) 복사</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="exportJSON()">📦 전체 백업 복사</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="saveBackupFile()">💾 백업 파일 저장</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="toggleRestorePanel()">🔄 백업 복원</button>
+        </div>
+        <div class="restore-panel" id="restorePanel">
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; line-height:1.5;">복사해 둔 백업을 붙여넣어 주세요. 예전(기록만 담긴) 백업도 됩니다. <strong>합쳐서 복원</strong>은 기존 데이터를 두고 없는 것만 더하고, <strong>덮어쓰기</strong>는 백업에 들어 있는 항목을 통째로 바꿉니다.</div>
+          <input type="file" id="restoreFile" accept=".json,application/json" hidden onchange="loadBackupFile(this)" />
+          <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:8px;" onclick="document.getElementById('restoreFile').click()">📂 백업 파일에서 불러오기</button>
+          <textarea id="restoreText" placeholder="파일을 불러오거나, 여기에 백업 JSON을 붙여넣기"></textarea>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="restoreBackup('merge', this)">합쳐서 복원</button>
+            <button type="button" class="btn-danger-sm" style="flex:1;" onclick="restoreBackup('replace', this)">덮어쓰기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="statsCard">
+        <div class="card-title" style="margin-bottom:0;">
+          <span>📊 내 취향 통계</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnStatsToggle" onclick="toggleStats()">펼치기</button>
+        </div>
+        <div id="statsBody"></div>
+      </div>
+
+      <div id="archiveList"></div>
+      <div class="cmp-bar" id="cmpBar">
+        <span id="cmpBarText"></span>
+        <span style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" id="cmpOpenBtn" onclick="openCompare()">비교 보기</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearCompare()">해제</button>
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 맛 노트 모달 ==================== -->
+  <div class="flavor-modal-backdrop" id="flavorModalBackdrop" onclick="if(event.target.id==='flavorModalBackdrop') closeFlavorModal()">
+    <div class="flavor-modal-sheet" onclick="event.stopPropagation()">
+      <div class="flavor-modal-header">
+        <div>
+          <h2 style="margin:0; font-size:18px; font-weight:900; color:var(--primary);">맛 노트</h2>
+          <div style="font-size:12px; color:var(--text-muted);">최대 10개까지 선택 · 검색 또는 카테고리 선택</div>
+        </div>
+        <button type="button" class="flavor-close-btn" onclick="closeFlavorModal()">✕</button>
+      </div>
+      <div class="flavor-modal-body">
+        <div style="font-size:13px; font-weight:800; color:var(--primary);" id="flavorCountStatus">고른 맛 0/10</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;" id="flavorSelectedSummary">아직 고른 맛이 없어요</div>
+        <input type="text" id="flavorSearchInput" placeholder="향미 검색 (예: 자스민, 밤, 숯불, 복숭아)" oninput="renderFlavorTags()" />
+        <div class="flavor-cat-tabs" id="flavorCatTabs"></div>
+        <div class="flavor-tags-wrap" id="flavorTagsWrap"></div>
+        <label style="display:block; font-size:12.5px; font-weight:800; margin-bottom:5px;">추가 향미 메모</label>
+        <textarea id="flavorModalMemo" rows="2" placeholder="예: 식을수록 단맛과 화사한 여운이 길어짐"></textarea>
+      </div>
+      <div class="flavor-modal-footer">
+        <button type="button" class="btn btn-primary" onclick="saveFlavorModalSelection()">선택 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 5개 내비게이션 -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn" data-tab="recipes" onclick="switchTab('recipes', this)">
+      <span class="ico">📖</span>
+      <span>레시피</span>
+    </button>
+    <button type="button" class="nav-btn active" data-tab="brew" onclick="switchTab('brew', this)">
+      <span class="ico">⏱️</span>
+      <span>우림 타이머</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="cold" onclick="switchTab('cold', this)">
+      <span class="ico">🧊</span>
+      <span>냉침/베리</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="leaves" onclick="switchTab('leaves', this)">
+      <span class="ico">🍃</span>
+      <span>차잎</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="archive" onclick="switchTab('archive', this)">
+      <span class="ico">📒</span>
+      <span>기록 보관함</span>
+    </button>
+  </nav>
+
+  <div class="cmp-backdrop" id="cmpBackdrop" onclick="if(event.target===this) closeCompare()">
+    <div class="cmp-sheet">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <strong style="font-size:15px;">🔍 기록 비교</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeCompare()">닫기</button>
+      </div>
+      <div id="cmpContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <datalist id="leafNames"></datalist>
+
+  <script>
+    // ==================== 1. 공통 유틸리티 ====================
+    const STORAGE_LOGS = 'tea_log_entries_v1';
+    const STORAGE_CUSTOM_REC = 'tea_log_custom_recipes_v1';
+    const STORAGE_CUSTOM_CAT = 'tea_log_custom_cats_v1';
+    const STORAGE_REC_OVERRIDE = 'tea_log_recipe_overrides_v1';
+    const STORAGE_LOW_G = 'tea_log_low_g_v1';
+    const STORAGE_LAST_BACKUP = 'tea_log_last_backup_v1';
+    const STORAGE_LEAVES = 'tea_log_leaves_v1';
+
+    function getTodayStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function daysBetween(a, b) {
+      return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    document.getElementById('todayBadge').textContent = getTodayStr();
+    document.getElementById('cbDate').value = getTodayStr();
+    document.getElementById('lfDate').value = getTodayStr();
+
+    // ==================== 2. 맛 노트 데이터 (차 전용 16개 카테고리) ====================
+    const FLAVOR_CATEGORIES = [
+      { id: 'floral', name: '플로럴', notes: [
+        { label: '자스민', bg: '#e6f4ea', fg: '#1e4620' },
+        { label: '난꽃', bg: '#efe8fb', fg: '#483173' },
+        { label: '국화', bg: '#fff3c4', fg: '#594708' },
+        { label: '장미', bg: '#f8d7e3', fg: '#6b1d3a' },
+        { label: '매화', bg: '#fce8ec', fg: '#6e2336' },
+        { label: '금목서', bg: '#fde8d7', fg: '#6b320b' },
+        { label: '라벤더', bg: '#eadff9', fg: '#452c70' },
+        { label: '아카시아', bg: '#fff8d6', fg: '#5c4b08' },
+        { label: '히아신스', bg: '#f4c2df', fg: '#54122d' },
+        { label: '인동꽃', bg: '#f6cde2', fg: '#54122d' },
+        { label: '백합', bg: '#f8d8e5', fg: '#54122d' },
+        { label: '라일락', bg: '#fae3eb', fg: '#54122d' },
+        { label: '제라늄', bg: '#f4c2cf', fg: '#54122d' },
+        { label: '오렌지꽃', bg: '#f6cde5', fg: '#54122d' },
+        { label: '야생화', bg: '#f8d8e8', fg: '#54122d' },
+        { label: '은방울꽃', bg: '#fae3ec', fg: '#54122d' },
+        { label: '목련', bg: '#f4c2d3', fg: '#54122d' },
+        { label: '모란', bg: '#f6cdd7', fg: '#54122d' },
+        { label: '제비꽃', bg: '#f8d8eb', fg: '#54122d' }
+      ]},
+      { id: 'vegetal', name: '초목/풀향', notes: [
+        { label: '어린잎', bg: '#dcf2d3', fg: '#1f4718' },
+        { label: '대나무', bg: '#d6ead8', fg: '#1b4328' },
+        { label: '삶은 밤', bg: '#efe2cb', fg: '#4d3a1a' },
+        { label: '군고구마', bg: '#f3d9bc', fg: '#5c310a' },
+        { label: '옥수수', bg: '#fff0b8', fg: '#5c4806' },
+        { label: '풋사과', bg: '#e3f2cc', fg: '#2b4a0d' },
+        { label: '이슬/미네랄', bg: '#e4f0f4', fg: '#1f424f' },
+        { label: '건초', bg: '#d8f1c6', fg: '#254f17' },
+        { label: '밀짚', bg: '#dcf3d0', fg: '#254f17' },
+        { label: '고리버들', bg: '#e1f6da', fg: '#254f17' },
+        { label: '풋내', bg: '#e8f8e4', fg: '#254f17' },
+        { label: '생목', bg: '#c9f1c6', fg: '#254f17' },
+        { label: '미나리', bg: '#dff3d0', fg: '#254f17' }
+      ]},
+      { id: 'veggie', name: '야채', notes: [
+        { label: '아티초크', bg: '#cbefc8', fg: '#194d1e' },
+        { label: '셀러리', bg: '#d2f2d2', fg: '#194d1e' },
+        { label: '주키니', bg: '#dbf5de', fg: '#194d1e' },
+        { label: '오이', bg: '#e5f8e8', fg: '#194d1e' },
+        { label: '시금치', bg: '#c8efd1', fg: '#194d1e' },
+        { label: '생야채', bg: '#d4f2d2', fg: '#194d1e' },
+        { label: '조리된 야채', bg: '#dbf5db', fg: '#194d1e' },
+        { label: '야채 육수', bg: '#e5f8e7', fg: '#194d1e' }
+      ]},
+      { id: 'herb', name: '허브', notes: [
+        { label: '페퍼민트', bg: '#d7f4e8', fg: '#164e3b' },
+        { label: '레몬그라스', bg: '#e7f5d0', fg: '#2c4d0c' },
+        { label: '캐모마일', bg: '#fff3c4', fg: '#594708' },
+        { label: '루이보스', bg: '#f7dfd4', fg: '#692d18' },
+        { label: '로즈마리', bg: '#e2eed8', fg: '#2e471c' },
+        { label: '유칼립투스', bg: '#d6ece8', fg: '#184740' },
+        { label: '민트', bg: '#c6f1d4', fg: '#174f33' },
+        { label: '고수', bg: '#d0f3df', fg: '#174f33' },
+        { label: '딜', bg: '#daf6e8', fg: '#174f33' },
+        { label: '바질', bg: '#e4f8f0', fg: '#174f33' },
+        { label: '처빌', bg: '#c6f1e2', fg: '#174f33' },
+        { label: '사철쑥', bg: '#d0f3dc', fg: '#174f33' },
+        { label: '백리향', bg: '#daf6e6', fg: '#174f33' },
+        { label: '마저럼', bg: '#e4f8ee', fg: '#174f33' }
+      ]},
+      { id: 'fruit', name: '과일', notes: [
+        { label: '복숭아/백도', bg: '#fae0d4', fg: '#632c19' },
+        { label: '살구', bg: '#f9e1bf', fg: '#613c0e' },
+        { label: '리치', bg: '#f7e1e4', fg: '#5c262e' },
+        { label: '청포도/머스캣', bg: '#e2f2d0', fg: '#2a4a12' },
+        { label: '자두', bg: '#f0d4df', fg: '#5c1f36' },
+        { label: '건포도/대추', bg: '#e8d1c5', fg: '#4d2a1b' },
+        { label: '체리', bg: '#f6cbc1', fg: '#57290f' },
+        { label: '사과', bg: '#f8d8cc', fg: '#57290f' },
+        { label: '배', bg: '#f9e3d7', fg: '#57290f' },
+        { label: '신선한 무화과', bg: '#fbede2', fg: '#57290f' },
+        { label: '건무화과', bg: '#f6ddc1', fg: '#57290f' },
+        { label: '잼', bg: '#f8d4cc', fg: '#57290f' },
+        { label: '조린 과일', bg: '#f9e1d7', fg: '#57290f' },
+        { label: '건토마토', bg: '#fbebe2', fg: '#57290f' },
+        { label: '체리 씨', bg: '#f6d9c1', fg: '#57290f' }
+      ]},
+      { id: 'citrus', name: '시트러스', notes: [
+        { label: '감귤/유자', bg: '#fff1b8', fg: '#5c4607' },
+        { label: '베르가못', bg: '#f8e3bf', fg: '#57480f' },
+        { label: '레몬', bg: '#f9ecca', fg: '#57480f' },
+        { label: '오렌지', bg: '#faf3d6', fg: '#57480f' },
+        { label: '자몽', bg: '#fcf9e1', fg: '#57480f' },
+        { label: '감귤류 껍질', bg: '#f8f6bf', fg: '#57480f' }
+      ]},
+      { id: 'berry', name: '베리/열대', notes: [
+        { label: '베리', bg: '#f2d0da', fg: '#61182d' },
+        { label: '야생딸기', bg: '#f3c4d7', fg: '#521424' },
+        { label: '레드베리', bg: '#f5cfdb', fg: '#521424' },
+        { label: '스트로베리', bg: '#f7d9e1', fg: '#521424' },
+        { label: '라즈베리', bg: '#f9e4e7', fg: '#521424' },
+        { label: '블랙베리', bg: '#f3c4c8', fg: '#521424' },
+        { label: '블랙커런트', bg: '#f5cfde', fg: '#521424' },
+        { label: '파인애플', bg: '#f7d9e3', fg: '#521424' },
+        { label: '코코넛', bg: '#f9e4e9', fg: '#521424' },
+        { label: '망고', bg: '#f3c4cc', fg: '#521424' },
+        { label: '파파야', bg: '#f5cfd2', fg: '#521424' },
+        { label: '용과', bg: '#f7d9e6', fg: '#521424' }
+      ]},
+      { id: 'sweet', name: '단맛', notes: [
+        { label: '꿀', bg: '#f9e7b2', fg: '#593e06' },
+        { label: '바닐라', bg: '#f5ead0', fg: '#4f401a' },
+        { label: '조청', bg: '#e9d3b8', fg: '#4f2f0d' },
+        { label: '카라멜', bg: '#e3c3a0', fg: '#4a2908' },
+        { label: '흑설탕', bg: '#d7bfb0', fg: '#3f2618' },
+        { label: '빙설탕/사탕수수', bg: '#eef2e4', fg: '#344225' },
+        { label: '코코아', bg: '#f4dac2', fg: '#543c12' },
+        { label: '초콜릿', bg: '#f6e4cd', fg: '#543c12' },
+        { label: '코코아 버터', bg: '#f8ecd8', fg: '#543c12' },
+        { label: '달달한 빵', bg: '#faf3e3', fg: '#543c12' },
+        { label: '아몬드 페이스트', bg: '#f4eac2', fg: '#543c12' }
+      ]},
+      { id: 'nutty', name: '견과류', notes: [
+        { label: '구운 아몬드', bg: '#ebd8bf', fg: '#4a3010' },
+        { label: '밤/군밤', bg: '#e5ccb2', fg: '#4a2c11' },
+        { label: '헤이즐넛', bg: '#e4c8ad', fg: '#4a2c11' },
+        { label: '호두', bg: '#dcc6b2', fg: '#422c18' },
+        { label: '잣', bg: '#f4ebd4', fg: '#4d3c16' },
+        { label: '마카다미아', bg: '#f6eedc', fg: '#4d3a1a' },
+        { label: '에이콘넛(개암)', bg: '#efd5c8', fg: '#4d3319' },
+        { label: '신선한 아몬드', bg: '#f2dfd2', fg: '#4d3319' }
+      ]},
+      { id: 'roast', name: '배전/훈연', notes: [
+        { label: '구운 곡물/보리', bg: '#e6d7c3', fg: '#4a351c' },
+        { label: '누룽지', bg: '#e8d2b5', fg: '#4d3210' },
+        { label: '숯불/탄배', bg: '#d8d3ce', fg: '#2b2623' },
+        { label: '장작/송연', bg: '#d9cbc0', fg: '#3d281a' },
+        { label: '스모키', bg: '#d2d0ce', fg: '#262422' },
+        { label: '직화구이', bg: '#e7d5d0', fg: '#413025' },
+        { label: '탄 향', bg: '#ebded8', fg: '#413025' },
+        { label: '토스트', bg: '#f0e7e0', fg: '#413025' },
+        { label: '화산재', bg: '#f4eee9', fg: '#413025' },
+        { label: '나무(석탄)불', bg: '#e7ddd0', fg: '#413025' },
+        { label: '담배', bg: '#ebddd8', fg: '#413025' },
+        { label: '타르', bg: '#f0e5e0', fg: '#413025' }
+      ]},
+      { id: 'spice', name: '스파이스', notes: [
+        { label: '시나몬', bg: '#efd2ba', fg: '#572a09' },
+        { label: '생강', bg: '#f6e1b5', fg: '#593c08' },
+        { label: '카다멈', bg: '#e6eed8', fg: '#2c4519' },
+        { label: '정향', bg: '#dfb89d', fg: '#4a2109' },
+        { label: '후추', bg: '#dcd7d5', fg: '#292524' },
+        { label: '아니스 씨', bg: '#f1cac6', fg: '#4f2617' },
+        { label: '육두구', bg: '#f3d7d0', fg: '#4f2617' },
+        { label: '감초', bg: '#f6e2da', fg: '#4f2617' }
+      ]},
+      { id: 'aged', name: '숙성/목질', notes: [
+        { label: '이끼', bg: '#d7e2d0', fg: '#2a3b22' },
+        { label: '낙엽', bg: '#e3d0bc', fg: '#4d3018' },
+        { label: '한약재', bg: '#dfc6b0', fg: '#472810' },
+        { label: '젖은 나무', bg: '#d4ccc2', fg: '#332920' },
+        { label: '장향/진향', bg: '#d0bfb2', fg: '#3b2416' },
+        { label: '버섯', bg: '#ead6cd', fg: '#453221' },
+        { label: '부엽토', bg: '#eddfd6', fg: '#453221' },
+        { label: '송로버섯', bg: '#f1e7df', fg: '#453221' }
+      ]},
+      { id: 'earth', name: '흙/토양', notes: [
+        { label: '흙내음', bg: '#dcd0c4', fg: '#3d2d1e' },
+        { label: '부식토', bg: '#e9d5ce', fg: '#433123' },
+        { label: '토탄', bg: '#edded7', fg: '#433123' },
+        { label: '축축한 습기', bg: '#f1e7e0', fg: '#433123' },
+        { label: '지하 저장고', bg: '#f5efe8', fg: '#433123' },
+        { label: '감자', bg: '#e9dece', fg: '#433123' },
+        { label: '무 뿌리', bg: '#edddd7', fg: '#433123' },
+        { label: '먼지', bg: '#f1e6e0', fg: '#433123' },
+        { label: '젖은 암석', bg: '#f5eee8', fg: '#433123' }
+      ]},
+      { id: 'sea', name: '바다', notes: [
+        { label: '해조류/김', bg: '#d2e6e1', fg: '#163d35' },
+        { label: '큰 해초류', bg: '#c8ecef', fg: '#19404d' },
+        { label: '요오드', bg: '#d2ecf2', fg: '#19404d' },
+        { label: '조개류', bg: '#dbeef5', fg: '#19404d' }
+      ]},
+      { id: 'dairy', name: '유제품/크리미', notes: [
+        { label: '우유', bg: '#f2f4f0', fg: '#323a34' },
+        { label: '버터', bg: '#faf0c8', fg: '#524411' },
+        { label: '생크림', bg: '#f7f3e8', fg: '#423a29' },
+        { label: '연유', bg: '#f5ebd1', fg: '#4f3f19' },
+        { label: '코코넛밀크', bg: '#ede9df', fg: '#3d382d' },
+        { label: '녹인 버터', bg: '#ebdecc', fg: '#463d20' }
+      ]},
+      { id: 'animal', name: '동물/광물', notes: [
+        { label: '가죽', bg: '#d2dde5', fg: '#28313e' },
+        { label: '사향', bg: '#dae2ea', fg: '#28313e' },
+        { label: '바위', bg: '#e2e7ee', fg: '#28313e' },
+        { label: '부싯돌', bg: '#eaedf3', fg: '#28313e' }
+      ]}
+    ];
+
+    const ALL_FLAVOR_NOTES = FLAVOR_CATEGORIES.flatMap(c => c.notes.map(n => ({ ...n, catId: c.id, catName: c.name })));
+    const flavorState = {
+      BREW: { selected: [], memo: '' },
+      COLD: { selected: [], memo: '' }
+    };
+    let activeFlavorTarget = 'BREW';
+    let activeFlavorCat = 'floral';
+
+    function getFlavorStyle(label) {
+      return ALL_FLAVOR_NOTES.find(n => n.label === label) || { bg: '#e6efe0', fg: '#2f3e34' };
+    }
+
+    function openFlavorModal(target) {
+      activeFlavorTarget = target;
+      document.getElementById('flavorSearchInput').value = '';
+      document.getElementById('flavorModalMemo').value = flavorState[target].memo || '';
+      activeFlavorCat = FLAVOR_CATEGORIES[0].id;
+      renderFlavorCatTabs();
+      renderFlavorTags();
+      updateFlavorCountUI();
+      document.getElementById('flavorModalBackdrop').classList.add('open');
+    }
+
+    function closeFlavorModal() {
+      document.getElementById('flavorModalBackdrop').classList.remove('open');
+    }
+
+    function renderFlavorCatTabs() {
+      document.getElementById('flavorCatTabs').innerHTML = FLAVOR_CATEGORIES.map(c =>
+        `<button type="button" class="flavor-cat-tab ${c.id === activeFlavorCat ? 'active' : ''}" onclick="activeFlavorCat='${c.id}'; renderFlavorCatTabs(); renderFlavorTags();">${esc(c.name)}</button>`
+      ).join('');
+    }
+
+    function renderFlavorTags() {
+      const q = (document.getElementById('flavorSearchInput').value || '').trim().toLowerCase();
+      const sel = new Set(flavorState[activeFlavorTarget].selected);
+      const list = q
+        ? ALL_FLAVOR_NOTES.filter(n => n.label.toLowerCase().includes(q) || n.catName.toLowerCase().includes(q))
+        : (FLAVOR_CATEGORIES.find(c => c.id === activeFlavorCat)?.notes || []);
+
+      document.getElementById('flavorTagsWrap').innerHTML = list.length
+        ? list.map(n => {
+            const safe = n.label.replace(/'/g, "\\'");
+            return `<button type="button" class="flavor-tag-btn ${sel.has(n.label) ? 'selected' : ''}" style="background:${n.bg}; color:${n.fg};" onclick="toggleFlavorNote('${safe}')">${esc(n.label)}</button>`;
+          }).join('')
+        : `<div style="font-size:12.5px; color:var(--text-muted);">검색 결과가 없어요. 아래 메모에 직접 적어보세요.</div>`;
+    }
+
+    function toggleFlavorNote(label) {
+      const arr = flavorState[activeFlavorTarget].selected;
+      const i = arr.indexOf(label);
+      if (i >= 0) arr.splice(i, 1);
+      else {
+        if (arr.length >= 10) return showToast('맛 노트는 최대 10개까지 고를 수 있어요!');
+        arr.push(label);
+      }
+      renderFlavorTags();
+      updateFlavorCountUI();
+    }
+
+    function updateFlavorCountUI() {
+      const sel = flavorState[activeFlavorTarget].selected;
+      document.getElementById('flavorCountStatus').textContent = `고른 맛 ${sel.length}/10`;
+      document.getElementById('flavorSelectedSummary').textContent = sel.length ? `선택됨: ${sel.join(', ')}` : '아직 고른 맛이 없어요';
+    }
+
+    function saveFlavorModalSelection() {
+      flavorState[activeFlavorTarget].memo = document.getElementById('flavorModalMemo').value.trim();
+      renderFlavorPreviews();
+      closeFlavorModal();
+      showToast('맛 노트가 반영되었습니다.');
+    }
+
+    function renderFlavorPreviews() {
+      [
+        ['BREW', 'brFlavorBtn', 'brFlavorSub', 'brFlavorPreview'],
+        ['COLD', 'cbFlavorBtn', 'cbFlavorSub', 'cbFlavorPreview']
+      ].forEach(([type, btnId, subId, prevId]) => {
+        const st = flavorState[type];
+        const has = st.selected.length > 0 || !!st.memo;
+        document.getElementById(btnId).textContent = has ? '수정' : '적기';
+        document.getElementById(subId).textContent = has ? `고른 맛 ${st.selected.length}/10${st.memo ? ' · 메모 있음' : ''}` : '느낀 향미를 최대 10개까지 골라 기록해요';
+        const chips = st.selected.map(l => {
+          const c = getFlavorStyle(l);
+          return `<span class="flavor-chip-mini" style="background:${c.bg}; color:${c.fg};">${esc(l)}</span>`;
+        }).join('');
+        const memo = st.memo ? `<span class="flavor-chip-mini" style="background:#fff; color:var(--primary);">📝 ${esc(st.memo)}</span>` : '';
+        document.getElementById(prevId).innerHTML = chips + memo;
+      });
+    }
+
+    // ==================== 3. 레시피북 & 공식 레시피 ====================
+    const DEFAULT_RECIPES = [
+      {
+        code: 'T_GREEN', category: '녹차', name: '우전 녹차',
+        desc: '낮은 수온으로 감칠맛과 풋풋한 향을 부드럽게 우립니다.',
+        ware: '유리다관', dose: 3, water: 120, temp: 70, wash: false,
+        steeps: [20, 30, 45, 60], isCustom: false
+      },
+      {
+        code: 'T_BLACK', category: '홍차', name: '다즐링 홍차',
+        desc: '머스캣향과 산뜻한 수렴성을 살린 티포트 표준 레시피입니다.',
+        ware: '티포트', dose: 3, water: 200, temp: 95, wash: false,
+        steeps: [150, 180], isCustom: false
+      }
+    ];
+
+    const BASE_FILTER_CATS = ['전체', '녹차', '백차', '청차(우롱)', '홍차', '흑차(보이)', '허브/블렌드', '내 레시피'];
+    let recipeHubCategory = '전체';
+    let editingRecipeCode = null;
+
+    function loadCustomCats() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_CAT) || '[]'); } catch (e) { return []; }
+    }
+    function saveCustomCats(list) { localStorage.setItem(STORAGE_CUSTOM_CAT, JSON.stringify(list)); }
+
+    function loadCustomRecipes() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_REC) || '[]'); } catch (e) { return []; }
+    }
+    function saveCustomRecipes(list) { localStorage.setItem(STORAGE_CUSTOM_REC, JSON.stringify(list)); }
+    function loadRecipeOverrides() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_REC_OVERRIDE) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveRecipeOverrides(o) { localStorage.setItem(STORAGE_REC_OVERRIDE, JSON.stringify(o)); }
+    function getDefaultRecipes() {
+      const ov = loadRecipeOverrides();
+      return DEFAULT_RECIPES.map(d => ov[d.code] ? { ...d, ...ov[d.code], code: d.code, isCustom: false, isEdited: true } : d);
+    }
+    function getAllRecipes() { return [...getDefaultRecipes(), ...loadCustomRecipes()]; }
+
+    let currentRecipe = DEFAULT_RECIPES[0];
+    let currentSteepIdx = 0; // 0 = 첫 단계 (세차 켜져 있으면 세차, 아니면 1포)
+    let includeWash = false;
+
+    function toggleCatAddDrawer(force) {
+      const el = document.getElementById('catAddDrawer');
+      el.classList.toggle('open', typeof force === 'boolean' ? force : !el.classList.contains('open'));
+    }
+
+    function addCustomRecipeCategory() {
+      const inp = document.getElementById('newHubCategoryInput');
+      const name = inp.value.trim();
+      if (!name) return showToast('카테고리 이름을 입력해 주세요.');
+      const cats = loadCustomCats();
+      if (!cats.includes(name) && !BASE_FILTER_CATS.includes(name)) {
+        cats.push(name);
+        saveCustomCats(cats);
+      }
+      inp.value = '';
+      toggleCatAddDrawer(false);
+      recipeHubCategory = name;
+      renderRecipeHub();
+      showToast(`[${name}] 카테고리가 추가되었습니다.`);
+    }
+
+    function deleteCustomCat(name, e) {
+      e.stopPropagation();
+      saveCustomCats(loadCustomCats().filter(c => c !== name));
+      if (recipeHubCategory === name) recipeHubCategory = '전체';
+      renderRecipeHub();
+    }
+
+    function renderRecipeHub() {
+      const customCats = loadCustomCats();
+      const allCats = [...BASE_FILTER_CATS, ...customCats];
+      document.getElementById('recipeFilterRow').innerHTML =
+        allCats.map(c => {
+          const del = customCats.includes(c) ? `<span class="cat-del-x" onclick="deleteCustomCat('${c.replace(/'/g, "\\'")}', event)">✕</span>` : '';
+          return `<button type="button" class="recipe-filter-chip ${recipeHubCategory === c ? 'active' : ''}" onclick="recipeHubCategory='${c.replace(/'/g, "\\'")}'; renderRecipeHub();">${esc(c)}${del}</button>`;
+        }).join('') +
+        `<button type="button" class="recipe-filter-chip add-cat-pill" onclick="toggleCatAddDrawer()">+ 카테고리</button>`;
+
+      const q = (document.getElementById('recipeHubSearch').value || '').trim().toLowerCase();
+      const list = getAllRecipes().filter(r => {
+        if (recipeHubCategory === '내 레시피' && !r.isCustom) return false;
+        if (recipeHubCategory !== '전체' && recipeHubCategory !== '내 레시피' && r.category !== recipeHubCategory) return false;
+        if (q) {
+          const hay = `${r.name} ${r.category} ${r.ware} ${r.desc}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const box = document.getElementById('recipeBigList');
+      if (!list.length) {
+        box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:24px 10px; font-size:13px;">해당 조건의 레시피가 없습니다. [+ 새 레시피]로 추가해 보세요!</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(r => {
+        const isSel = r.code === currentRecipe.code;
+        const ratio = r.dose > 0 ? (r.water / r.dose).toFixed(1) : '-';
+        return `<button type="button" class="recipe-big-card ${isSel ? 'selected' : ''}" onclick="applyRecipeFromHub('${r.code}')">
+          <div class="rbc-top">
+            <div class="rbc-title">${esc(r.name)}</div>
+            <div class="rbc-badges">
+              <span class="rbc-badge">${esc(r.category)}</span>
+              ${r.wash ? `<span class="rbc-badge rbc-badge-wash">세차 포함</span>` : ''}
+            </div>
+          </div>
+          <div class="rbc-subtitle">${esc(r.desc || '')}</div>
+          <div class="rbc-specs">${esc(r.ware)} · ${r.dose}g / ${r.water}mL (1:${ratio}) · ${r.temp}℃ · 총 ${r.steeps.length}포</div>
+          <div class="rbc-foot">
+            <span class="rbc-stat">1포 ${formatTime(r.steeps[0])} → ${r.steeps.length}포 ${formatTime(r.steeps[r.steeps.length - 1])}</span>
+            ${r.isCustom ? `<div class="rbc-actions">
+              <span class="rbc-edit" onclick="editRecipe('${r.code}', event)">수정</span>
+              <span class="rbc-del" onclick="deleteRecipe('${r.code}', this, event)">삭제</span>
+            </div>` : `<div class="rbc-actions">
+              <span class="rbc-edit" onclick="editRecipe('${r.code}', event)">수정</span>
+              ${r.isEdited ? `<span class="rbc-del" onclick="resetDefaultRecipe('${r.code}', this, event)">초기화</span>` : ''}
+            </div>`}
+          </div>
+        </button>`;
+      }).join('');
+    }
+
+    function applyRecipeFromHub(code) {
+      selectRecipe(code);
+      switchTabByName('brew');
+      showToast(`[${currentRecipe.name}] 레시피가 적용되었습니다.`);
+    }
+
+    function openCustomRecipeFromHub() {
+      switchTabByName('brew');
+      const ed = document.getElementById('recipeEditor');
+      if (!ed.classList.contains('open')) toggleRecipeEditor();
+      setTimeout(() => ed.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+    }
+
+    function toggleRecipeEditor() {
+      document.getElementById('recipeEditor').classList.toggle('open');
+    }
+
+    function editRecipe(code, ev) {
+      ev.stopPropagation();
+      const r = getAllRecipes().find(x => x.code === code);
+      if (!r) return;
+      editingRecipeCode = code;
+      switchTabByName('brew');
+      document.getElementById('recipeEditor').classList.add('open');
+      document.getElementById('recipeEditorTitle').textContent = `✏️ 레시피 수정 (${r.name})`;
+      document.getElementById('btnCancelEditRec').style.display = 'inline-flex';
+      document.getElementById('newRecName').value = r.name;
+      document.getElementById('newRecCat').value = r.category;
+      document.getElementById('newRecWare').value = r.ware;
+      document.getElementById('newRecDose').value = r.dose;
+      document.getElementById('newRecWater').value = r.water;
+      document.getElementById('newRecTemp').value = r.temp;
+      document.getElementById('newRecTimes').value = r.steeps.join(', ');
+      document.getElementById('newRecWash').checked = !!r.wash;
+      document.getElementById('newRecDesc').value = r.desc || '';
+    }
+
+    function cancelEditRecipe() {
+      editingRecipeCode = null;
+      document.getElementById('recipeEditorTitle').textContent = '✨ 나만의 차 레시피 등록';
+      document.getElementById('btnCancelEditRec').style.display = 'none';
+      document.getElementById('recipeEditor').classList.remove('open');
+    }
+
+    function saveCustomRecipe() {
+      const name = document.getElementById('newRecName').value.trim();
+      if (!name) return showToast('레시피 이름을 입력해 주세요.');
+      const steeps = document.getElementById('newRecTimes').value
+        .split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !isNaN(n) && n > 0);
+      if (!steeps.length) return showToast('포수별 시간(초)을 1개 이상 입력해 주세요.');
+
+      const rec = {
+        code: editingRecipeCode || `C_${Date.now()}`,
+        category: document.getElementById('newRecCat').value,
+        name,
+        ware: document.getElementById('newRecWare').value.trim() || '개완',
+        dose: parseFloat(document.getElementById('newRecDose').value) || 5,
+        water: parseFloat(document.getElementById('newRecWater').value) || 150,
+        temp: parseFloat(document.getElementById('newRecTemp').value) || 95,
+        wash: document.getElementById('newRecWash').checked,
+        steeps,
+        desc: document.getElementById('newRecDesc').value.trim(),
+        isCustom: true
+      };
+
+      if (editingRecipeCode && DEFAULT_RECIPES.some(d => d.code === editingRecipeCode)) {
+        const ov = loadRecipeOverrides();
+        ov[editingRecipeCode] = {
+          category: rec.category, name: rec.name, ware: rec.ware, dose: rec.dose, water: rec.water,
+          temp: rec.temp, wash: rec.wash, steeps: rec.steeps, desc: rec.desc
+        };
+        saveRecipeOverrides(ov);
+        const savedCode = editingRecipeCode;
+        cancelEditRecipe();
+        selectRecipe(savedCode);
+        showToast(`[${rec.name}] 레시피를 저장하고 적용했습니다.`);
+        return;
+      }
+
+      const list = loadCustomRecipes();
+      if (editingRecipeCode) {
+        const idx = list.findIndex(x => x.code === editingRecipeCode);
+        if (idx >= 0) list[idx] = rec; else list.push(rec);
+      } else {
+        list.push(rec);
+      }
+      saveCustomRecipes(list);
+      cancelEditRecipe();
+      selectRecipe(rec.code);
+      showToast(`[${rec.name}] 레시피를 저장하고 적용했습니다.`);
+    }
+
+    function deleteRecipe(code, el, ev) {
+      ev.stopPropagation();
+      if (el.dataset.c !== '1') {
+        el.dataset.c = '1';
+        el.classList.add('confirm');
+        el.textContent = '삭제 확인';
+        setTimeout(() => { el.dataset.c = ''; el.classList.remove('confirm'); el.textContent = '삭제'; }, 3000);
+        return;
+      }
+      saveCustomRecipes(loadCustomRecipes().filter(x => x.code !== code));
+      if (currentRecipe.code === code) { selectRecipe(getDefaultRecipes()[0].code); }
+      else { renderPresetPills(); renderRecipeHub(); }
+      showToast('레시피를 삭제했습니다.');
+    }
+
+    function resetDefaultRecipe(code, el, ev) {
+      ev.stopPropagation();
+      if (el.dataset.c !== '1') {
+        el.dataset.c = '1';
+        el.classList.add('confirm');
+        el.textContent = '초기화 확인';
+        setTimeout(() => { el.dataset.c = ''; el.classList.remove('confirm'); el.textContent = '초기화'; }, 3000);
+        return;
+      }
+      const ov = loadRecipeOverrides();
+      delete ov[code];
+      saveRecipeOverrides(ov);
+      if (currentRecipe.code === code) { selectRecipe(code); }
+      else { renderPresetPills(); renderRecipeHub(); }
+      showToast('기본 레시피로 되돌렸습니다.');
+    }
+
+    // ==================== 4. 다회 우림 타이머 엔진 ====================
+    let timerInterval = null;
+    let isRunning = false;
+    let isMuted = false;
+    let targetSec = 20;
+    let remainSec = 20;
+    let lastCountdownKey = '';
+    let sharedAudioCtx = null;
+
+    function getSteepSequence() {
+      const seq = [];
+      if (includeWash) seq.push({ label: '세차', sec: 5, isWash: true });
+      currentRecipe.steeps.forEach((sec, idx) => {
+        seq.push({ label: `${idx + 1}포`, sec, isWash: false });
+      });
+      return seq;
+    }
+
+    function selectRecipe(code) {
+      activateRecipe(getAllRecipes().find(r => r.code === code) || getAllRecipes()[0]);
+    }
+
+    function activateRecipe(rec) {
+      currentRecipe = rec;
+      includeWash = !!currentRecipe.wash;
+      document.getElementById('chkWash').checked = includeWash;
+      currentSteepIdx = 0;
+
+      // 폼 자동 반영
+      document.getElementById('brWare').value = currentRecipe.ware;
+      document.getElementById('brDose').value = currentRecipe.dose;
+      document.getElementById('brWater').value = currentRecipe.water;
+      document.getElementById('brTemp').value = currentRecipe.temp;
+      document.getElementById('scaleTarget').textContent = currentRecipe.water;
+      document.getElementById('scaleTemp').textContent = currentRecipe.temp;
+      document.getElementById('activeRecipeLabel').textContent = currentRecipe.name;
+      document.getElementById('selectedPresetNameBadge').textContent = currentRecipe.name;
+      calcBrRatio();
+
+      applyCurrentSteep();
+      renderPresetPills();
+      renderRecipeHub();
+      updateBestRecord();
+    }
+
+    function toggleWashOption() {
+      includeWash = document.getElementById('chkWash').checked;
+      currentSteepIdx = 0;
+      applyCurrentSteep();
+    }
+
+    function applyCurrentSteep() {
+      stopTimerOnly();
+      const seq = getSteepSequence();
+      if (currentSteepIdx >= seq.length) currentSteepIdx = seq.length - 1;
+      const st = seq[currentSteepIdx];
+      targetSec = st.sec;
+      remainSec = st.sec;
+      document.getElementById('brSteepText').value = st.label;
+      document.getElementById('brTimeText').value = formatTime(st.sec);
+      updateTimerUI();
+      renderSteepPills();
+      renderStepList();
+    }
+
+    function goSteep(idx) {
+      currentSteepIdx = idx;
+      applyCurrentSteep();
+    }
+
+    function nextSteep(isAuto = false) {
+      const seq = getSteepSequence();
+      if (currentSteepIdx < seq.length - 1) {
+        currentSteepIdx++;
+        applyCurrentSteep();
+        if (!isAuto) showToast(`${seq[currentSteepIdx].label} (${formatTime(seq[currentSteepIdx].sec)}) 준비 완료!`);
+      } else {
+        // 마지막 포수 이후에도 계속 추가 가능 (+20초)
+        const lastSec = currentRecipe.steeps[currentRecipe.steeps.length - 1];
+        currentRecipe.steeps.push(lastSec + 20);
+        currentSteepIdx++;
+        applyCurrentSteep();
+        if (!isAuto) showToast(`추가 포수(${seq.length}포)를 생성했습니다.`);
+      }
+    }
+
+    function renderSteepPills() {
+      const seq = getSteepSequence();
+      document.getElementById('steepPills').innerHTML = seq.map((s, idx) =>
+        `<button type="button" class="steep-pill ${s.isWash ? 'wash' : ''} ${idx === currentSteepIdx ? 'active' : ''}" onclick="goSteep(${idx})">${s.label}</button>`
+      ).join('');
+    }
+
+    function renderPresetPills() {
+      document.getElementById('presetPills').innerHTML = getAllRecipes().map(r =>
+        `<button type="button" class="preset-pill ${r.code === currentRecipe.code ? 'active' : ''}" onclick="selectRecipe('${r.code}')">
+          <div>${esc(r.name)}</div>
+          <div style="font-weight:400; font-size:11px; opacity:0.8;">${r.temp}℃ · ${r.steeps.length}포</div>
+        </button>`
+      ).join('');
+    }
+
+    function renderStepList() {
+      const seq = getSteepSequence();
+      document.getElementById('stepList').innerHTML = seq.map((s, idx) =>
+        `<div class="step-item ${idx === currentSteepIdx ? 'current' : ''}" onclick="goSteep(${idx})">
+          <span><strong>${s.label}</strong> ${s.isWash ? '· 찻잎 씻기' : '· 우려내기'}</span>
+          <span>${formatTime(s.sec)} (${s.sec}초)</span>
+        </div>`
+      ).join('');
+    }
+
+    function updateTimerUI() {
+      const seq = getSteepSequence();
+      const st = seq[currentSteepIdx] || { label: '1포', sec: targetSec };
+      document.getElementById('timerDisplay').textContent = formatTime(remainSec);
+      document.getElementById('timerStage').textContent = remainSec === 0
+        ? `${st.label} 완료! 출수 후 [다음 포수]를 누르세요`
+        : `${st.label} · 추천 ${formatTime(st.sec)}`;
+      const pct = targetSec > 0 ? ((targetSec - remainSec) / targetSec) * 100 : 0;
+      document.getElementById('timerProgressBar').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+      const ov = document.getElementById('countdownOverlay');
+      if (isRunning && remainSec >= 1 && remainSec <= 5) {
+        const key = `${currentSteepIdx}-${remainSec}`;
+        if (lastCountdownKey !== key) {
+          lastCountdownKey = key;
+          ov.textContent = String(remainSec);
+          ov.classList.remove('pop');
+          void ov.offsetWidth;
+          ov.classList.add('pop');
+          playTone(remainSec === 1 ? 1320 : 880, 0.12);
+        }
+        ov.classList.add('visible');
+      } else {
+        ov.classList.remove('visible');
+        lastCountdownKey = '';
+      }
+    }
+
+    let timerEndAt = 0;
+    let wakeLockSentinel = null;
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+      } catch (e) { wakeLockSentinel = null; }
+    }
+    function releaseWakeLock() {
+      try { if (wakeLockSentinel) wakeLockSentinel.release(); } catch (e) {}
+      wakeLockSentinel = null;
+    }
+
+    function tickTimer() {
+      if (!isRunning) return;
+      const next = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+      if (next === remainSec) return;
+      remainSec = next;
+      if (remainSec <= 0) {
+        const finishedLabel = getSteepSequence()[currentSteepIdx]?.label || '우림';
+        remainSec = 0;
+        stopTimerOnly();
+        flashAndAlarm();
+        nextSteep(true);
+        const nextLabel = getSteepSequence()[currentSteepIdx]?.label || '다음 포수';
+        showToast(`🍵 ${finishedLabel} 완료! 자동으로 ${nextLabel}로 이동했습니다.`);
+        return;
+      }
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (isRunning) {
+        remainSec = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+        stopTimerOnly();
+        updateTimerUI();
+      } else {
+        if (remainSec <= 0) remainSec = targetSec;
+        isRunning = true;
+        timerEndAt = Date.now() + remainSec * 1000;
+        document.getElementById('btnStartPause').textContent = '⏸ 일시정지';
+        requestWakeLock();
+        timerInterval = setInterval(tickTimer, 250);
+        updateTimerUI();
+      }
+    }
+
+    function stopTimerOnly() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      isRunning = false;
+      releaseWakeLock();
+      document.getElementById('btnStartPause').textContent = '▶ 우림 시작';
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isRunning) {
+        tickTimer();
+        if (isRunning) requestWakeLock();
+      }
+    });
+
+    function resetTimer() {
+      stopTimerOnly();
+      remainSec = targetSec;
+      updateTimerUI();
+    }
+
+    function getAudioCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!sharedAudioCtx) sharedAudioCtx = new AC();
+      if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+      return sharedAudioCtx;
+    }
+
+    function playTone(freq, dur) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function flashAndAlarm() {
+      const box = document.getElementById('timerBox');
+      box.classList.add('alarm-flash');
+      setTimeout(() => box.classList.remove('alarm-flash'), 700);
+      playTone(1046, 0.14);
+      setTimeout(() => playTone(1318, 0.25), 160);
+      if (navigator.vibrate) navigator.vibrate([150, 80, 200]);
+    }
+
+    function testTeaAlarm() { flashAndAlarm(); showToast('🔊 알림음 테스트'); }
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btnMuteToggle').textContent = isMuted ? '🔇 무음' : '🔔 소리 켜짐';
+    }
+
+    // ==================== 5. 비율 계산 & 관능 평가 슬라이더 ====================
+    function calcBrRatio() {
+      const d = parseFloat(document.getElementById('brDose').value);
+      const w = parseFloat(document.getElementById('brWater').value);
+      document.getElementById('brRatioDisplay').textContent = (d > 0 && w > 0) ? `1 : ${(w / d).toFixed(1)}` : '-';
+    }
+    function calcCbRatio() {
+      const d = parseFloat(document.getElementById('cbDose').value);
+      const w = parseFloat(document.getElementById('cbVolume').value);
+      document.getElementById('cbRatioDisplay').textContent = (d > 0 && w > 0) ? `1 : ${(w / d).toFixed(1)}` : '-';
+    }
+
+    const BR_METRICS = ['수색(맑기/색)', '향(아로마)', '단맛', '감칠맛(우마미)', '떫은맛(수렴성)', '쓴맛', '바디(점도)', '여운(회감)'];
+    const CB_METRICS = ['향(아로마)', '청량감', '단맛', '떫은맛', '바디', '밸런스'];
+
+    function buildSliders(id, metrics, prefix, avgId) {
+      document.getElementById(id).innerHTML = metrics.map((m, i) => `
+        <div class="slider-row">
+          <span class="lbl">${m}</span>
+          <input type="range" min="1" max="10" step="0.5" value="7" id="${prefix}_${i}" oninput="updateAvg('${prefix}', ${metrics.length}, '${avgId}', ${i})" />
+          <span class="val" id="${prefix}_v_${i}">7.0</span>
+        </div>`).join('');
+    }
+    function updateAvg(prefix, count, avgId, idx) {
+      document.getElementById(`${prefix}_v_${idx}`).textContent = parseFloat(document.getElementById(`${prefix}_${idx}`).value).toFixed(1);
+      let sum = 0;
+      for (let i = 0; i < count; i++) sum += parseFloat(document.getElementById(`${prefix}_${i}`).value);
+      document.getElementById(avgId).textContent = (sum / count).toFixed(1);
+    }
+
+    // ==================== 7. 기록 저장 (우림 / 냉침) ====================
+    function loadLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_LOGS) || '[]'); } catch (e) { return []; }
+    }
+    function saveLogs(logs) { localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs)); }
+
+    function saveBrewLog() {
+      const scores = BR_METRICS.map((_, i) => parseFloat(document.getElementById(`br_${i}`).value));
+      const avg = Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1));
+      const fn = flavorState.BREW;
+      const entry = {
+        id: Date.now(),
+        type: 'BREW',
+        date: getTodayStr(),
+        weather: document.getElementById('brWeather').value,
+        humidity: document.getElementById('brHumidity').value,
+        waterType: document.getElementById('brWaterType').value,
+        teaName: document.getElementById('brTeaName').value.trim() || currentRecipe.name,
+        ware: document.getElementById('brWare').value.trim() || '다구 미입력',
+        temp: document.getElementById('brTemp').value,
+        dose: document.getElementById('brDose').value,
+        water: document.getElementById('brWater').value,
+        ratio: document.getElementById('brRatioDisplay').textContent,
+        steep: document.getElementById('brSteepText').value.trim() || '1포',
+        time: document.getElementById('brTimeText').value.trim(),
+        scores, avg,
+        flavorNotes: [...fn.selected],
+        flavorMemo: fn.memo,
+        memo: document.getElementById('brMemo').value.trim()
+      };
+      let deductNote = '';
+      const dedEl = document.getElementById('brDeductLeaf');
+      if (dedEl && dedEl.checked && String(entry.steep).replace(/\s/g, '') === '1포') {
+        const dose = parseFloat(entry.dose) || 0;
+        const leaves = loadLeaves();
+        const key = entry.teaName.trim().toLowerCase();
+        const leaf = leaves.find(x => String(x.name).trim().toLowerCase() === key && x.amt > 0);
+        if (leaf && dose > 0) {
+          const used = Math.min(dose, leaf.amt);
+          leaf.amt = Number((leaf.amt - used).toFixed(1));
+          saveLeaves(leaves);
+          entry.deducted = used;
+          entry.deductedLeafId = leaf.id;
+          deductNote = ` · 찻잎 잔여 ${leaf.amt}g`;
+          renderLeaves();
+        } else if (!leaf && leaves.length) {
+          deductNote = ' · 같은 이름의 찻잎이 없어 차감은 건너뜀';
+        }
+      }
+      const logs = loadLogs();
+      logs.unshift(entry);
+      saveLogs(logs);
+      refreshMonthFilter();
+      flavorState.BREW = { selected: [], memo: '' };
+      renderFlavorPreviews();
+      document.getElementById('brMemo').value = '';
+      updateBestRecord();
+      renderNotices();
+      showToast('🍵 우림 시음 기록이 저장되었습니다!' + deductNote);
+    }
+
+    const COLD_TYPES = ['냉침', '말차', '밀크티', '아이스티', '스파클링티'];
+    let cbType = '냉침', editingColdId = null;
+    function renderCbChips() {
+      document.getElementById('cbTypeChips').innerHTML = COLD_TYPES.map(t =>
+        `<button type="button" class="chip ${cbType === t ? 'on' : ''}" onclick="cbType='${t}'; renderCbChips();">${t}</button>`
+      ).join('');
+    }
+
+    function saveColdLog() {
+      const scores = CB_METRICS.map((_, i) => parseFloat(document.getElementById(`cb_${i}`).value));
+      const avg = Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1));
+      const fn = flavorState.COLD;
+      const entry = {
+        id: editingColdId || Date.now(),
+        type: 'COLD',
+        subType: cbType,
+        date: document.getElementById('cbDate').value || getTodayStr(),
+        expDate: document.getElementById('cbExpDate').value || '',
+        teaName: document.getElementById('cbTeaName').value.trim() || '차 이름 미입력',
+        tool: document.getElementById('cbTool').value.trim(),
+        dose: document.getElementById('cbDose').value,
+        liquid: document.getElementById('cbLiquid').value,
+        volume: document.getElementById('cbVolume').value,
+        ratio: document.getElementById('cbRatioDisplay').textContent,
+        tempTime: document.getElementById('cbTempTime').value.trim(),
+        extra: document.getElementById('cbExtra').value.trim(),
+        scores, avg,
+        flavorNotes: [...fn.selected],
+        flavorMemo: fn.memo,
+        memo: document.getElementById('cbMemo').value.trim()
+      };
+      const logs = loadLogs();
+      if (editingColdId) {
+        const i = logs.findIndex(x => x.id === editingColdId);
+        if (i >= 0) logs[i] = entry; else logs.unshift(entry);
+        editingColdId = null;
+        document.getElementById('btnSaveCold').textContent = '💾 냉침/베리 기록 저장';
+        document.getElementById('btnCancelColdEdit').style.display = 'none';
+      } else {
+        logs.unshift(entry);
+      }
+      saveLogs(logs);
+      refreshMonthFilter();
+      flavorState.COLD = { selected: [], memo: '' };
+      renderFlavorPreviews();
+      document.getElementById('cbExpDate').value = '';
+      document.getElementById('cbMemo').value = '';
+      showToast('🧊 냉침/베리 기록이 저장되었습니다!');
+    }
+
+    function startEditCold(id) {
+      const l = loadLogs().find(x => x.id === id && x.type === 'COLD');
+      if (!l) return;
+      editingColdId = id;
+      cbType = l.subType || '냉침';
+      renderCbChips();
+      document.getElementById('cbDate').value = l.date;
+      document.getElementById('cbExpDate').value = l.expDate || '';
+      document.getElementById('cbTeaName').value = l.teaName;
+      document.getElementById('cbTool').value = l.tool || '';
+      document.getElementById('cbDose').value = l.dose;
+      document.getElementById('cbLiquid').value = l.liquid || '물';
+      document.getElementById('cbVolume').value = l.volume;
+      document.getElementById('cbTempTime').value = l.tempTime || '';
+      document.getElementById('cbExtra').value = l.extra || '';
+      document.getElementById('cbMemo').value = l.memo || '';
+      calcCbRatio();
+      flavorState.COLD = { selected: [...(l.flavorNotes || [])], memo: l.flavorMemo || '' };
+      renderFlavorPreviews();
+      document.getElementById('btnSaveCold').textContent = '✅ 수정 내용 저장';
+      document.getElementById('btnCancelColdEdit').style.display = 'inline-flex';
+      switchTabByName('cold');
+    }
+    function cancelColdEdit() {
+      editingColdId = null;
+      document.getElementById('cbExpDate').value = '';
+      document.getElementById('btnSaveCold').textContent = '💾 냉침/베리 기록 저장';
+      document.getElementById('btnCancelColdEdit').style.display = 'none';
+    }
+
+    // ==================== 8. 차잎(다엽) 보관함 ====================
+    const LEAF_CATS = ['녹차', '백차', '황차', '청차', '홍차', '흑차', '허브·블렌드'];
+    const LEAF_STORES = ['밀폐 상온', '냉장', '냉동', '항아리'];
+    let lfCat = '녹차', lfStore = '밀폐 상온', lfPhoto = '', editingLeafId = null;
+
+    function loadLeaves() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_LEAVES) || '[]'); } catch (e) { return []; }
+    }
+    function saveLeaves(list) { localStorage.setItem(STORAGE_LEAVES, JSON.stringify(list)); }
+
+    function renderLeafChips() {
+      document.getElementById('lfCatChips').innerHTML = LEAF_CATS.map(c =>
+        `<button type="button" class="chip ${lfCat === c ? 'on' : ''}" onclick="lfCat='${c}'; renderLeafChips();">${c}</button>`
+      ).join('');
+      document.getElementById('lfStoreChips').innerHTML = LEAF_STORES.map(s =>
+        `<button type="button" class="chip ${lfStore === s ? 'on' : ''}" onclick="lfStore='${s}'; renderLeafChips();">${s}</button>`
+      ).join('');
+    }
+
+    function loadLeafPhoto(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 480 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * k);
+          c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          lfPhoto = c.toDataURL('image/jpeg', 0.7);
+          document.getElementById('lfPhotoBox').innerHTML = `<img src="${lfPhoto}" alt="차잎 사진">`;
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+      input.value = '';
+    }
+
+    function saveLeaf() {
+      const name = document.getElementById('lfName').value.trim();
+      if (!name) return showToast('상품명을 입력해 주세요.');
+      const leaf = {
+        id: editingLeafId || Date.now(),
+        cat: lfCat, name,
+        origin: document.getElementById('lfOrigin').value.trim(),
+        harvest: document.getElementById('lfHarvest').value.trim(),
+        ferment: document.getElementById('lfFerment').value.trim(),
+        amt: Number(document.getElementById('lfAmt').value) || 0,
+        date: document.getElementById('lfDate').value || getTodayStr(),
+        store: lfStore,
+        photo: lfPhoto
+      };
+      const list = loadLeaves();
+      if (editingLeafId) {
+        const i = list.findIndex(x => x.id === editingLeafId);
+        if (i >= 0) list[i] = leaf; else list.unshift(leaf);
+      } else {
+        list.unshift(leaf);
+        const logs = loadLogs();
+        logs.unshift({ id: leaf.id, type: 'LEAF', date: getTodayStr(), teaName: leaf.name, cat: leaf.cat, origin: leaf.origin, harvest: leaf.harvest, amt: leaf.amt, store: leaf.store });
+        saveLogs(logs);
+      }
+      saveLeaves(list);
+      cancelLeafEdit();
+      renderLeaves();
+      refreshMonthFilter();
+      showToast('🍃 차잎이 저장되었습니다.');
+    }
+
+    function editLeaf(id) {
+      const l = loadLeaves().find(x => x.id === id);
+      if (!l) return;
+      editingLeafId = id;
+      lfCat = l.cat; lfStore = l.store; lfPhoto = l.photo || '';
+      document.getElementById('lfName').value = l.name;
+      document.getElementById('lfOrigin').value = l.origin || '';
+      document.getElementById('lfHarvest').value = l.harvest || '';
+      document.getElementById('lfFerment').value = l.ferment || '';
+      document.getElementById('lfAmt').value = l.amt;
+      document.getElementById('lfDate').value = l.date;
+      document.getElementById('lfPhotoBox').innerHTML = lfPhoto ? `<img src="${lfPhoto}" alt="차잎 사진">` : '차잎 / 패키지 사진 (선택)';
+      document.getElementById('btnSaveLeaf').textContent = '✅ 수정 내용 저장';
+      document.getElementById('btnCancelLeafEdit').style.display = 'inline-flex';
+      renderLeafChips();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelLeafEdit() {
+      editingLeafId = null; lfPhoto = '';
+      document.getElementById('lfName').value = '';
+      document.getElementById('lfOrigin').value = '';
+      document.getElementById('lfHarvest').value = '';
+      document.getElementById('lfFerment').value = '';
+      document.getElementById('lfAmt').value = '50';
+      document.getElementById('lfPhotoBox').textContent = '차잎 / 패키지 사진 (선택)';
+      document.getElementById('btnSaveLeaf').textContent = '차잎 등록';
+      document.getElementById('btnCancelLeafEdit').style.display = 'none';
+    }
+
+    function deleteLeaf(id, btn) {
+      if (btn.dataset.c !== '1') {
+        btn.dataset.c = '1'; btn.textContent = '삭제 확인';
+        setTimeout(() => { btn.dataset.c = ''; btn.textContent = '삭제'; }, 3000);
+        return;
+      }
+      saveLeaves(loadLeaves().filter(x => x.id !== id));
+      renderLeaves();
+      showToast('삭제되었습니다.');
+    }
+
+    function renderLeaves() {
+      const list = loadLeaves();
+      renderNotices();
+      document.getElementById('leafCount').textContent = `${list.length}개`;
+      document.getElementById('leafNames').innerHTML = list.map(l => `<option value="${esc(l.name)}">`).join('');
+      const el = document.getElementById('leafList');
+      if (!list.length) {
+        el.innerHTML = `<div class="leaf-meta">등록된 차잎이 없습니다. 위에서 첫 차잎을 등록해 보세요.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(l => {
+        const age = Math.max(0, daysBetween(l.date, getTodayStr()));
+        const thumb = l.photo ? `<img class="leaf-thumb" src="${l.photo}" alt="">` : `<div class="leaf-thumb">🍃</div>`;
+        return `<div class="leaf-item">${thumb}<div class="leaf-body">
+          <div class="leaf-name">${esc(l.name)} <span class="badge">${esc(l.cat)}</span>${Number(l.amt) <= getLowStockG() ? ` <span class="badge badge-low">${Number(l.amt) <= 0 ? '소진' : '부족'}</span>` : ''}</div>
+          <div class="leaf-meta">${[l.origin, l.harvest, l.ferment].filter(Boolean).map(esc).join(' · ')}</div>
+          <div class="leaf-meta">잔여 <strong>${l.amt}g</strong> · ${esc(l.store)} · 제다/개봉 후 D+${age}일</div>
+          <div style="display:flex; gap:6px; margin-top:7px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="editLeaf(${l.id})">수정</button>
+            <button type="button" class="btn btn-danger-sm" onclick="deleteLeaf(${l.id}, this)">삭제</button>
+          </div>
+        </div></div>`;
+      }).join('');
+    }
+
+    // ==================== 9. 기록 보관함 & 내보내기 ====================
+    function refreshMonthFilter() {
+      const logs = loadLogs();
+      const months = Array.from(new Set(logs.map(l => l.date.slice(0, 7)))).sort().reverse();
+      const cur = getTodayStr().slice(0, 7);
+      if (!months.includes(cur)) months.unshift(cur);
+      const sel = document.getElementById('filterMonth');
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">전체 월</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (prev && (prev === 'ALL' || months.includes(prev))) sel.value = prev;
+    }
+
+    function deleteLog(id, btn) {
+      if (btn.dataset.c !== '1') {
+        btn.dataset.c = '1'; btn.textContent = '삭제 확인';
+        setTimeout(() => { btn.dataset.c = ''; btn.textContent = '삭제'; }, 3000);
+        return;
+      }
+      let refundNote = '';
+      const target = loadLogs().find(l => l.id === id);
+      if (target && target.type === 'BREW' && target.deducted > 0 && target.deductedLeafId != null) {
+        const leaves = loadLeaves();
+        const leaf = leaves.find(x => x.id === target.deductedLeafId);
+        if (leaf) {
+          leaf.amt = Number((leaf.amt + target.deducted).toFixed(1));
+          saveLeaves(leaves);
+          renderLeaves();
+          refundNote = ` · 찻잎 ${target.deducted}g 복구`;
+        }
+      }
+      saveLogs(loadLogs().filter(l => l.id !== id));
+      compareIds = compareIds.filter(x => x !== id);
+      refreshMonthFilter();
+      renderArchive();
+      renderCompareBar();
+      updateBestRecord();
+      showToast('삭제되었습니다.' + refundNote);
+    }
+
+    function getExpStatus(expDate) {
+      if (!expDate) return null;
+      const diff = daysBetween(getTodayStr(), expDate);
+      if (diff < 0) {
+        return {
+          cardCls: 'exp-danger',
+          badgeCls: 'exp-badge-danger',
+          text: `유통기한 지남 (D+${Math.abs(diff)})`
+        };
+      }
+      if (diff === 0) {
+        return {
+          cardCls: 'exp-danger',
+          badgeCls: 'exp-badge-danger',
+          text: '오늘 만료 (D-Day)'
+        };
+      }
+      if (diff <= 3) {
+        return {
+          cardCls: 'exp-warn',
+          badgeCls: 'exp-badge-warn',
+          text: `만료 임박 (D-${diff})`
+        };
+      }
+      return {
+        cardCls: '',
+        badgeCls: 'exp-badge-ok',
+        text: `유통기한 ${expDate} (D-${diff})`
+      };
+    }
+
+    function renderFlavorBadges(notes, memo) {
+      const tags = Array.isArray(notes) ? notes : [];
+      if (!tags.length && !memo) return '';
+      const chips = tags.map(lbl => {
+        const c = getFlavorStyle(lbl);
+        return `<span class="flavor-chip-mini" style="background:${c.bg}; color:${c.fg};">${esc(lbl)}</span>`;
+      }).join('');
+      const memoHtml = memo ? `<span style="font-size:12px; color:var(--text-muted);">· ${esc(memo)}</span>` : '';
+      return `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:6px;">${chips}${memoHtml}</div>`;
+    }
+
+    function renderArchive() {
+      const typeF = document.getElementById('filterType').value;
+      const monthF = document.getElementById('filterMonth').value;
+      const terms = (document.getElementById('archiveSearch').value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const sortF = document.getElementById('archiveSort').value;
+      const minScore = parseFloat(document.getElementById('archiveMinScore').value) || 0;
+      const all = loadLogs();
+      let list = all.filter(l => {
+        if (typeF !== 'ALL' && l.type !== typeF) return false;
+        if (monthF !== 'ALL' && !l.date.startsWith(monthF)) return false;
+        if (minScore > 0 && !(Number(l.avg) >= minScore)) return false;
+        if (terms.length) {
+          const hay = archiveHaystack(l);
+          if (!terms.every(t => hay.includes(t))) return false;
+        }
+        return true;
+      });
+      if (sortF === 'OLD') list = list.slice().reverse();
+      else if (sortF === 'HIGH') list = list.slice().sort((a, b) => (Number(b.avg) || -1) - (Number(a.avg) || -1));
+      else if (sortF === 'LOW') list = list.slice().sort((a, b) => (a.avg != null ? Number(a.avg) : 99) - (b.avg != null ? Number(b.avg) : 99));
+      document.getElementById('archiveCountBadge').textContent = `${list.length}건`;
+      renderStats();
+      renderCompareBar();
+      renderNotices();
+      const box = document.getElementById('archiveList');
+      if (!list.length) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px;">${all.length ? '조건에 맞는 기록이 없습니다.' : '저장된 기록이 없습니다.'}</div>`;
+        return;
+      }
+      box.innerHTML = list.map(l => {
+        if (l.type === 'LEAF') {
+          return `<div class="log-card">
+            <div class="log-header">
+              <div><span class="badge badge-blue">차잎</span> <strong style="font-size:15px;">${esc(l.teaName)}</strong><div class="log-meta">${l.date} 등록</div></div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <button type="button" class="btn-danger-sm" onclick="deleteLog(${l.id}, this)">삭제</button>
+              </div>
+            </div>
+            <div class="log-specs">
+              <span class="spec-chip">${esc(l.cat)}</span>
+              ${l.harvest ? `<span class="spec-chip">${esc(l.harvest)}</span>` : ''}
+              <span class="spec-chip">${l.amt}g</span>
+              <span class="spec-chip">${esc(l.store)}</span>
+            </div>
+          </div>`;
+        }
+        const cls = l.avg >= 8 ? 'score-high' : 'score-mid';
+        if (l.type === 'BREW') {
+          return `<div class="log-card">
+            <div class="log-header">
+              <div><span class="badge badge-teal">우림 · ${esc(l.steep)}</span> <strong style="font-size:15px;">${esc(l.teaName)}</strong><div class="log-meta">${l.date} · ${esc(l.weather)} ${l.humidity ? l.humidity + '%' : ''}</div></div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <label class="cmp-pick"><input type="checkbox" data-cmp-id="${l.id}" ${compareIds.includes(l.id) ? 'checked' : ''} onchange="toggleCompare(${l.id}, this)"> 비교</label>
+                <span class="${cls}">★ ${l.avg.toFixed(1)}</span>
+                <button type="button" class="btn-danger-sm" onclick="deleteLog(${l.id}, this)">삭제</button>
+              </div>
+            </div>
+            <div class="log-specs">
+              <span class="spec-chip">${esc(l.ware)}</span>
+              <span class="spec-chip">${l.temp}℃</span>
+              <span class="spec-chip">${l.dose}g / ${l.water}mL (${l.ratio})</span>
+              <span class="spec-chip">⏱ ${esc(l.time)}</span>
+              <span class="spec-chip">${esc(l.waterType)}</span>
+            </div>
+            ${renderFlavorBadges(l.flavorNotes, l.flavorMemo)}
+            ${l.memo ? `<div style="font-size:13px; margin-top:6px;">${esc(l.memo)}</div>` : ''}
+            <div style="display:flex; gap:6px; margin-top:9px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="rebrewFromLog(${l.id})">🔁 다시 우리기</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="recipeFromLogEditor(${l.id})">📖 레시피로 저장</button>
+            </div>
+          </div>`;
+        }
+        const expSt = getExpStatus(l.expDate);
+        return `<div class="log-card ${expSt ? expSt.cardCls : ''}">
+          <div class="log-header">
+            <div><span class="badge badge-blue">${esc(l.subType || '냉침')}</span> <strong style="font-size:15px;">${esc(l.teaName)}</strong><div class="log-meta">${l.date}</div></div>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <label class="cmp-pick"><input type="checkbox" data-cmp-id="${l.id}" ${compareIds.includes(l.id) ? 'checked' : ''} onchange="toggleCompare(${l.id}, this)"> 비교</label>
+              <span class="${cls}">★ ${l.avg.toFixed(1)}</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="startEditCold(${l.id})">수정</button>
+              <button type="button" class="btn-danger-sm" onclick="deleteLog(${l.id}, this)">삭제</button>
+            </div>
+          </div>
+          ${expSt ? `<div style="margin:4px 0 6px;"><span class="exp-badge ${expSt.badgeCls}">${esc(expSt.text)}</span></div>` : ''}
+          <div class="log-specs">
+            ${l.tool ? `<span class="spec-chip">${esc(l.tool)}</span>` : ''}
+            <span class="spec-chip">${l.dose}g / ${esc(l.liquid)} ${l.volume}mL (${l.ratio})</span>
+            ${l.tempTime ? `<span class="spec-chip">${esc(l.tempTime)}</span>` : ''}
+          </div>
+          ${l.extra ? `<div style="font-size:12px; color:var(--accent-dark); font-weight:600;">추가 재료: ${esc(l.extra)}</div>` : ''}
+          ${renderFlavorBadges(l.flavorNotes, l.flavorMemo)}
+          ${l.memo ? `<div style="font-size:13px; margin-top:6px;">${esc(l.memo)}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function copyText(text, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(okMsg);
+      } catch (e) {
+        showToast('복사에 실패했습니다.');
+      }
+    }
+
+    function exportCSV() {
+      const logs = loadLogs();
+      if (!logs.length) return showToast('내보낼 기록이 없습니다.');
+      const headers = ['구분', '날짜', '유통기한', '차 이름', '도구/다구', '수온/시간', '찻잎(g)', '물/용매(mL)', '비율', '평점', '맛 노트', '메모'];
+      const rows = logs.map(l => {
+        const fn = [...(l.flavorNotes || []), l.flavorMemo].filter(Boolean).join(' / ');
+        return [l.type, l.date, l.expDate || '', l.teaName, l.ware || l.tool || '', l.temp ? `${l.temp}℃ ${l.time || ''}` : (l.tempTime || ''), l.dose || l.amt || '', l.water || l.volume || '', l.ratio || '', l.avg || '', fn, l.memo || ''];
+      });
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      copyText(csv, '엑셀용(CSV) 내용을 복사했습니다.');
+    }
+
+    function buildBackup() {
+      return {
+        app: 'tea-log', version: 2, exportedAt: new Date().toISOString(),
+        logs: loadLogs(), leaves: loadLeaves(),
+        customRecipes: loadCustomRecipes(), recipeOverrides: loadRecipeOverrides(), customCats: loadCustomCats()
+      };
+    }
+
+    function exportJSON() {
+      copyText(JSON.stringify(buildBackup(), null, 2), '전체 백업을 복사했습니다. 기록·찻잎·레시피가 모두 들어 있어요.');
+      markBackupDone();
+    }
+
+    function toggleRestorePanel() {
+      document.getElementById('restorePanel').classList.toggle('open');
+    }
+
+    function restoreBackup(mode, btn) {
+      const raw = document.getElementById('restoreText').value.trim();
+      if (!raw) return showToast('붙여넣은 백업 내용이 없습니다.');
+      let data;
+      try { data = JSON.parse(raw); } catch (e) { return showToast('JSON 형식이 올바르지 않습니다. 복사한 내용을 그대로 붙여넣어 주세요.'); }
+      let pack;
+      if (Array.isArray(data)) pack = { logs: data };
+      else if (data && typeof data === 'object' && (data.logs || data.leaves || data.customRecipes || data.recipeOverrides || data.customCats)) pack = data;
+      else return showToast('이 앱의 백업 형식이 아닙니다.');
+
+      const okLog = l => l && typeof l === 'object' && l.id != null && typeof l.date === 'string' && typeof l.type === 'string';
+      const okLeaf = l => l && typeof l === 'object' && l.id != null && typeof l.name === 'string';
+      const okRec = r => r && typeof r === 'object' && typeof r.code === 'string' && typeof r.name === 'string' && Array.isArray(r.steeps) && r.steeps.length;
+      const logsIn = Array.isArray(pack.logs) ? pack.logs.filter(okLog) : null;
+      const leavesIn = Array.isArray(pack.leaves) ? pack.leaves.filter(okLeaf) : null;
+      const recsIn = Array.isArray(pack.customRecipes) ? pack.customRecipes.filter(okRec) : null;
+      const ovIn = pack.recipeOverrides && typeof pack.recipeOverrides === 'object' && !Array.isArray(pack.recipeOverrides) ? pack.recipeOverrides : null;
+      const catsIn = Array.isArray(pack.customCats) ? pack.customCats.filter(c => typeof c === 'string' && c) : null;
+      if (!logsIn && !leavesIn && !recsIn && !ovIn && !catsIn) return showToast('복원할 내용을 찾지 못했습니다.');
+
+      if (mode === 'replace' && btn.dataset.c !== '1') {
+        btn.dataset.c = '1';
+        const old = btn.textContent;
+        btn.textContent = '정말 덮어쓰기';
+        setTimeout(() => { btn.dataset.c = ''; btn.textContent = old; }, 3000);
+        return;
+      }
+
+      const added = { logs: 0, leaves: 0, recipes: 0 };
+      const mergeById = (cur, inc, idKey) => {
+        const have = new Set(cur.map(x => String(x[idKey])));
+        const out = cur.slice();
+        inc.forEach(x => { if (!have.has(String(x[idKey]))) { out.push(x); have.add(String(x[idKey])); } });
+        return out;
+      };
+      try {
+        if (logsIn) {
+          let next;
+          if (mode === 'replace') { next = logsIn.slice(); added.logs = logsIn.length; }
+          else { const cur = loadLogs(); next = mergeById(cur, logsIn, 'id'); added.logs = next.length - cur.length; }
+          next.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+          saveLogs(next);
+        }
+        if (leavesIn) {
+          let next;
+          if (mode === 'replace') { next = leavesIn.slice(); added.leaves = leavesIn.length; }
+          else { const cur = loadLeaves(); next = mergeById(cur, leavesIn, 'id'); added.leaves = next.length - cur.length; }
+          next.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+          saveLeaves(next);
+        }
+        if (recsIn) {
+          let next;
+          if (mode === 'replace') { next = recsIn.map(r => ({ ...r, isCustom: true })); added.recipes = recsIn.length; }
+          else { const cur = loadCustomRecipes(); next = mergeById(cur, recsIn.map(r => ({ ...r, isCustom: true })), 'code'); added.recipes = next.length - cur.length; }
+          saveCustomRecipes(next);
+        }
+        if (ovIn) {
+          saveRecipeOverrides(mode === 'replace' ? ovIn : { ...ovIn, ...loadRecipeOverrides() });
+        }
+        if (catsIn) {
+          saveCustomCats(mode === 'replace' ? Array.from(new Set(catsIn)) : Array.from(new Set([...loadCustomCats(), ...catsIn])));
+        }
+      } catch (e) {
+        return showToast('저장 공간이 부족하거나 저장에 실패했습니다.');
+      }
+
+      document.getElementById('restoreText').value = '';
+      document.getElementById('restorePanel').classList.remove('open');
+      refreshMonthFilter();
+      renderArchive();
+      renderLeaves();
+      renderRecipeHub();
+      renderPresetPills();
+      updateBestRecord();
+      renderNotices();
+      const parts = [];
+      if (logsIn) parts.push(`기록 ${added.logs}건`);
+      if (leavesIn) parts.push(`찻잎 ${added.leaves}개`);
+      if (recsIn) parts.push(`레시피 ${added.recipes}개`);
+      showToast(`복원 완료 · ${parts.length ? parts.join(', ') + (mode === 'merge' ? ' 추가' : '') : '설정 항목 반영'}`);
+    }
+
+    function archiveHaystack(l) {
+      return [l.teaName, l.ware, l.tool, l.cat, l.origin, l.harvest, l.store, l.subType, l.extra, l.memo, l.flavorMemo, l.waterType, l.weather, l.liquid, ...(l.flavorNotes || [])]
+        .filter(Boolean).join(' ').toLowerCase();
+    }
+
+    // ---- 기록 → 다시 우리기 / 레시피로 저장 ----
+    const LEAF_TO_RECIPE_CAT = { '녹차': '녹차', '백차': '백차', '청차': '청차(우롱)', '홍차': '홍차', '흑차': '흑차(보이)', '허브·블렌드': '허브/블렌드' };
+    function guessRecipeCategory(teaName) {
+      const key = String(teaName || '').trim().toLowerCase();
+      const leaf = loadLeaves().find(x => String(x.name).trim().toLowerCase() === key);
+      if (leaf && LEAF_TO_RECIPE_CAT[leaf.cat]) return LEAF_TO_RECIPE_CAT[leaf.cat];
+      const n = key;
+      if (/녹차/.test(n)) return '녹차';
+      if (/백차|백호은침|수미|백모단/.test(n)) return '백차';
+      if (/우롱|청차|철관음|오룡/.test(n)) return '청차(우롱)';
+      if (/홍차|다즐링|아쌈|얼그레이|기문/.test(n)) return '홍차';
+      if (/보이|흑차|숙차|생차/.test(n)) return '흑차(보이)';
+      if (/허브|블렌드|캐모마일|루이보스/.test(n)) return '허브/블렌드';
+      return null;
+    }
+
+    function recipeFromLog(id) {
+      const l = loadLogs().find(x => x.id === id && x.type === 'BREW');
+      if (!l) return null;
+      const same = loadLogs().filter(x => x.type === 'BREW' && x.date === l.date && x.teaName === l.teaName && x.ware === l.ware &&
+        String(x.temp) === String(l.temp) && String(x.dose) === String(l.dose) && String(x.water) === String(l.water));
+      const bySteep = new Map();
+      let wash = false;
+      same.forEach(x => {
+        const t = String(x.time || '').match(/(\d+):(\d+)/);
+        const sec = t ? parseInt(t[1], 10) * 60 + parseInt(t[2], 10) : 0;
+        if (/세차/.test(x.steep || '')) { wash = true; return; }
+        const m = String(x.steep || '').match(/(\d+)/);
+        if (m && sec > 0 && !bySteep.has(parseInt(m[1], 10))) bySteep.set(parseInt(m[1], 10), sec);
+      });
+      let steeps = Array.from(bySteep.keys()).sort((a, b) => a - b).map(k => bySteep.get(k));
+      if (!steeps.length) {
+        const t = String(l.time || '').match(/(\d+):(\d+)/);
+        steeps = [t ? parseInt(t[1], 10) * 60 + parseInt(t[2], 10) || 30 : 30];
+      }
+      return {
+        code: 'TMP_REBREW', category: guessRecipeCategory(l.teaName), name: l.teaName,
+        desc: `${l.date} 기록 · ★${Number(l.avg).toFixed(1)}`,
+        ware: l.ware === '다구 미입력' ? '개완' : l.ware,
+        dose: Number(l.dose) || 5, water: Number(l.water) || 150, temp: Number(l.temp) || 95,
+        wash, steeps, isCustom: false, _log: l
+      };
+    }
+
+    function rebrewFromLog(id) {
+      const rec = recipeFromLog(id);
+      if (!rec) return;
+      const l = rec._log;
+      switchTabByName('brew');
+      activateRecipe(rec);
+      document.getElementById('brTeaName').value = l.teaName;
+      const wt = document.getElementById('brWaterType');
+      if (wt && l.waterType && Array.from(wt.options).some(o => o.value === l.waterType)) wt.value = l.waterType;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateBestRecord();
+      showToast(`[${l.teaName}] 같은 조건으로 준비했어요 · ${rec.steeps.length}포`);
+    }
+
+    function recipeFromLogEditor(id) {
+      const rec = recipeFromLog(id);
+      if (!rec) return;
+      switchTabByName('brew');
+      editingRecipeCode = null;
+      const ed = document.getElementById('recipeEditor');
+      ed.classList.add('open');
+      document.getElementById('recipeEditorTitle').textContent = '📖 기록으로 레시피 만들기 (확인 후 저장)';
+      document.getElementById('btnCancelEditRec').style.display = 'inline-flex';
+      document.getElementById('newRecName').value = rec.name;
+      if (rec.category) document.getElementById('newRecCat').value = rec.category;
+      document.getElementById('newRecWare').value = rec.ware;
+      document.getElementById('newRecDose').value = rec.dose;
+      document.getElementById('newRecWater').value = rec.water;
+      document.getElementById('newRecTemp').value = rec.temp;
+      document.getElementById('newRecTimes').value = rec.steeps.join(', ');
+      document.getElementById('newRecWash').checked = !!rec.wash;
+      document.getElementById('newRecDesc').value = rec.desc;
+      setTimeout(() => ed.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+      showToast('내용을 확인하고 [저장하고 적용]을 눌러 주세요.');
+    }
+
+    // ---- 알림 (찻잎 부족 · 백업 권유) ----
+    let dismissedNotices = {};
+    function getLowStockG() {
+      const v = parseFloat(localStorage.getItem(STORAGE_LOW_G));
+      return isNaN(v) ? 10 : Math.max(0, v);
+    }
+    function saveLowStockSetting() {
+      const v = parseFloat(document.getElementById('lowStockG').value);
+      localStorage.setItem(STORAGE_LOW_G, String(isNaN(v) ? 10 : Math.max(0, v)));
+      dismissedNotices.low = false;
+      renderLeaves();
+      showToast('부족 알림 기준을 저장했습니다.');
+    }
+    function dismissNotice(key) { dismissedNotices[key] = true; renderNotices(); }
+    function markBackupDone() {
+      try { localStorage.setItem(STORAGE_LAST_BACKUP, new Date().toISOString()); } catch (e) {}
+      renderNotices();
+    }
+    function daysSinceBackup() {
+      const t = Date.parse(localStorage.getItem(STORAGE_LAST_BACKUP) || '');
+      return isNaN(t) ? null : Math.floor((Date.now() - t) / 86400000);
+    }
+    // ---- 앱 설치 안내 ----
+    const STORAGE_INSTALL_DISMISS = 'tea_log_install_dismissed_v1';
+    let deferredInstallPrompt = null;
+    function isStandalone() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+    function isIOS() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; renderNotices(); });
+    window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; renderNotices(); });
+    async function installApp() {
+      if (!deferredInstallPrompt) return;
+      try { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;
+      renderNotices();
+    }
+    function dismissInstall() {
+      try { localStorage.setItem(STORAGE_INSTALL_DISMISS, '1'); } catch (e) {}
+      renderNotices();
+    }
+
+    function renderNotices() {
+      const box = document.getElementById('appNotices');
+      if (!box) return;
+      const items = [];
+      const thr = getLowStockG();
+      const low = loadLeaves().filter(l => Number(l.amt) <= thr);
+      if (low.length && !dismissedNotices.low) {
+        const names = low.slice(0, 4).map(l => `${esc(l.name)} ${Number(l.amt) <= 0 ? '소진' : l.amt + 'g'}`).join(', ');
+        items.push(`<div class="notice"><div>🍃 <strong>찻잎 부족</strong> · ${names}${low.length > 4 ? ` 외 ${low.length - 4}개` : ''}</div>
+          <div class="notice-actions"><button type="button" class="btn btn-outline btn-sm" onclick="switchTabByName('leaves')">보관함</button><button type="button" class="notice-x" onclick="dismissNotice('low')">✕</button></div></div>`);
+      }
+      const dsb = daysSinceBackup();
+      if (loadLogs().length >= 3 && (dsb === null || dsb >= 14) && !dismissedNotices.backup) {
+        items.push(`<div class="notice"><div>💾 <strong>백업을 권해요</strong> · ${dsb === null ? '아직 백업한 적이 없어요' : `마지막 백업이 ${dsb}일 전이에요`}</div>
+          <div class="notice-actions"><button type="button" class="btn btn-outline btn-sm" onclick="saveBackupFile()">파일로 저장</button><button type="button" class="notice-x" onclick="dismissNotice('backup')">✕</button></div></div>`);
+      }
+      if (/^https?:$/.test(location.protocol) && !isStandalone() && localStorage.getItem(STORAGE_INSTALL_DISMISS) !== '1') {
+        if (deferredInstallPrompt) {
+          items.push(`<div class="notice"><div>📲 <strong>앱으로 설치</strong> · 홈 화면에서 바로 열 수 있어요</div>
+            <div class="notice-actions"><button type="button" class="btn btn-outline btn-sm" onclick="installApp()">설치</button><button type="button" class="notice-x" onclick="dismissInstall()">✕</button></div></div>`);
+        } else if (isIOS()) {
+          items.push(`<div class="notice"><div>📲 <strong>앱처럼 쓰기</strong> · Safari 공유 버튼 → [홈 화면에 추가]</div>
+            <div class="notice-actions"><button type="button" class="notice-x" onclick="dismissInstall()">✕</button></div></div>`);
+        }
+      }
+      box.innerHTML = items.join('');
+    }
+
+    // ---- 백업 파일 저장 / 불러오기 ----
+    async function saveBackupFile() {
+      const json = JSON.stringify(buildBackup(), null, 2);
+      if (isIOS() && navigator.canShare && typeof File === 'function') {
+        try {
+          const f = new File([json], `tea-log-backup-${getTodayStr()}.json`, { type: 'application/json' });
+          if (navigator.canShare({ files: [f] })) {
+            await navigator.share({ files: [f], title: '티 로그 백업' });
+            markBackupDone();
+            showToast('💾 백업 파일을 저장했습니다.');
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      try {
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tea-log-backup-${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        markBackupDone();
+        showToast('💾 백업 파일을 저장했습니다.');
+      } catch (e) {
+        copyText(json, '파일 저장이 안 되어 백업 내용을 복사했습니다.');
+        markBackupDone();
+      }
+    }
+
+    function loadBackupFile(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        document.getElementById('restoreText').value = String(fr.result || '');
+        input.value = '';
+        showToast('파일을 불러왔어요. [합쳐서 복원] 또는 [덮어쓰기]를 눌러 주세요.');
+      };
+      fr.onerror = () => showToast('파일을 읽지 못했습니다.');
+      fr.readAsText(f);
+    }
+
+    // ---- 내 최고 기록 (추천 시간) ----
+    function bestRecordFor(teaName) {
+      const key = String(teaName || '').trim().toLowerCase();
+      if (!key) return null;
+      const logs = loadLogs().filter(l => l.type === 'BREW' && String(l.teaName).trim().toLowerCase() === key && Number(l.avg) > 0);
+      if (!logs.length) return null;
+      const groups = new Map();
+      logs.forEach(l => {
+        const k = [l.date, l.ware, l.temp, l.dose, l.water].join('|');
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(l);
+      });
+      let best = null;
+      groups.forEach(arr => {
+        const avg = arr.reduce((a, l) => a + Number(l.avg), 0) / arr.length;
+        if (!best || avg > best.avg + 1e-9 || (Math.abs(avg - best.avg) < 1e-9 && arr.length > best.logs.length)) best = { avg, logs: arr, rep: arr[0] };
+      });
+      best.sessions = groups.size;
+      return best;
+    }
+
+    function updateBestRecord() {
+      const box = document.getElementById('bestRecordBox');
+      if (!box) return;
+      const name = (document.getElementById('brTeaName').value || '').trim() || (currentRecipe && currentRecipe.name) || '';
+      const best = bestRecordFor(name);
+      if (!best) { box.innerHTML = ''; return; }
+      const rec = recipeFromLog(best.rep.id);
+      if (!rec) { box.innerHTML = ''; return; }
+      const times = rec.steeps.slice(0, 6).join(' → ') + (rec.steeps.length > 6 ? ' …' : '') + '초';
+      const applied = currentRecipe && currentRecipe._log && best.logs.some(x => x.id === currentRecipe._log.id);
+      box.innerHTML = `<div class="best-box">
+        <div>💡 <strong>내 최고 기록</strong> ★${best.avg.toFixed(1)} <span style="color:var(--text-muted);">(${best.sessions}번 중 · ${best.rep.date})</span><br>
+          ${esc(rec.ware)} · ${rec.dose}g / ${rec.water}mL · ${rec.temp}℃ · ${esc(times)}${rec.wash ? ' · 세차' : ''}</div>
+        ${applied ? '<span style="font-size:12px; color:var(--accent-dark); font-weight:800; flex:none;">적용됨 ✓</span>'
+          : `<button type="button" class="btn btn-outline btn-sm" onclick="rebrewFromLog(${best.rep.id})">적용</button>`}
+      </div>`;
+    }
+
+    // ---- 기록 비교 ----
+    let compareIds = [];
+    function toggleCompare(id, cb) {
+      if (cb.checked) {
+        if (!compareIds.includes(id)) compareIds.push(id);
+        if (compareIds.length > 2) compareIds.shift();
+      } else {
+        compareIds = compareIds.filter(x => x !== id);
+      }
+      document.querySelectorAll('[data-cmp-id]').forEach(el => { el.checked = compareIds.includes(Number(el.dataset.cmpId)); });
+      renderCompareBar();
+    }
+    function clearCompare() {
+      compareIds = [];
+      document.querySelectorAll('[data-cmp-id]').forEach(el => { el.checked = false; });
+      renderCompareBar();
+    }
+    function renderCompareBar() {
+      const bar = document.getElementById('cmpBar');
+      if (!bar) return;
+      bar.classList.toggle('show', compareIds.length > 0);
+      document.getElementById('cmpBarText').textContent = compareIds.length < 2 ? `비교 ${compareIds.length}/2 · 하나 더 골라 주세요` : '비교 2/2 · 준비됐어요';
+      document.getElementById('cmpOpenBtn').style.display = compareIds.length === 2 ? 'inline-flex' : 'none';
+    }
+    function closeCompare() { document.getElementById('cmpBackdrop').classList.remove('open'); }
+    function openCompare() {
+      if (compareIds.length < 2) return;
+      document.getElementById('cmpContent').innerHTML = buildCompareHtml();
+      document.getElementById('cmpBackdrop').classList.add('open');
+    }
+    function buildCompareHtml() {
+      const logs = loadLogs();
+      const a = logs.find(l => l.id === compareIds[0]);
+      const b = logs.find(l => l.id === compareIds[1]);
+      if (!a || !b) return '<div class="leaf-meta">선택한 기록을 찾지 못했습니다.</div>';
+      if (a.type !== b.type) return '<div class="leaf-meta" style="padding:10px 0;">우림 기록끼리, 냉침/베리 기록끼리만 비교할 수 있어요.</div>';
+      const isBrew = a.type === 'BREW';
+      const txt = (x, y, label, fa, fb) => {
+        const va = fa(a), vb = fb(b);
+        return `<tr><th>${label}</th><td class="${va !== vb ? 'cmp-diff' : ''}">${esc(String(va ?? '-'))}</td><td class="${va !== vb ? 'cmp-diff' : ''}">${esc(String(vb ?? '-'))}</td></tr>`;
+      };
+      const row = (label, f) => txt(a, b, label, f, f);
+      const num = (label, va, vb, digits) => {
+        const na = Number(va), nb = Number(vb);
+        const d = nb - na;
+        const win = na === nb ? ['', ''] : (na > nb ? ['cmp-win', ''] : ['', 'cmp-win']);
+        const delta = d === 0 ? '' : `<span class="cmp-delta">${d > 0 ? '▲' : '▼'}${Math.abs(d).toFixed(digits)}</span>`;
+        return `<tr><th>${label}</th><td class="${win[0]}">${na.toFixed(digits)}</td><td class="${win[1]}">${nb.toFixed(digits)}${delta}</td></tr>`;
+      };
+      let rows = `<tr><th></th><th style="width:37%;">A</th><th style="width:37%;">B</th></tr>`;
+      rows += row('차 이름', l => l.teaName) + row('날짜', l => l.date);
+      if (isBrew) {
+        rows += row('포수 · 시간', l => `${l.steep} · ${l.time}`) + row('다구', l => l.ware) + row('수온', l => `${l.temp}℃`) +
+          row('찻잎 / 물', l => `${l.dose}g / ${l.water}mL (${l.ratio})`) + row('수질', l => l.waterType);
+      } else {
+        rows += row('종류', l => l.subType || '냉침') + row('도구', l => l.tool || '-') +
+          row('재료 / 용매', l => `${l.dose}g / ${l.liquid} ${l.volume}mL (${l.ratio})`) + row('온도 · 시간', l => l.tempTime || '-') +
+          row('추가 재료', l => l.extra || '-');
+      }
+      rows += num('평균 점수', a.avg, b.avg, 1);
+      const metrics = isBrew ? BR_METRICS : CB_METRICS;
+      metrics.forEach((m, i) => {
+        if (a.scores && b.scores && a.scores[i] != null && b.scores[i] != null) rows += num(m, a.scores[i], b.scores[i], 1);
+      });
+      const sa = new Set(a.flavorNotes || []), sb = new Set(b.flavorNotes || []);
+      const chips = arr => arr.length ? arr.map(w => { const c = getFlavorStyle(w); return `<span class="flavor-chip-mini" style="background:${c.bg}; color:${c.fg}; margin:0 4px 4px 0; display:inline-block;">${esc(w)}</span>`; }).join('') : '<span style="color:var(--text-muted);">-</span>';
+      const common = [...sa].filter(w => sb.has(w));
+      rows += `<tr><th>공통 맛</th><td colspan="2">${chips(common)}</td></tr>`;
+      rows += `<tr><th>A만</th><td colspan="2">${chips([...sa].filter(w => !sb.has(w)))}</td></tr>`;
+      rows += `<tr><th>B만</th><td colspan="2">${chips([...sb].filter(w => !sa.has(w)))}</td></tr>`;
+      rows += `<tr><th>메모</th><td>${esc(a.memo || '-')}</td><td>${esc(b.memo || '-')}</td></tr>`;
+      return `<div style="overflow-x:auto;"><table class="cmp-table">${rows}</table></div>`;
+    }
+
+    // ---- 취향 통계 ----
+    function toggleStats() {
+      const body = document.getElementById('statsBody');
+      const open = body.classList.toggle('open');
+      document.getElementById('btnStatsToggle').textContent = open ? '접기' : '펼치기';
+      if (open) renderStats();
+    }
+
+    function barRows(rows, fmt) {
+      const max = Math.max(...rows.map(r => r.value), 1);
+      return rows.map(r => `<div class="bar-row">
+        <span class="bar-label" title="${esc(r.label)}">${esc(r.label)}</span>
+        <span class="bar-track"><span class="bar-fill" style="display:block; width:${Math.max(4, (r.value / max) * 100)}%;"></span></span>
+        <span class="bar-val">${fmt ? fmt(r) : r.value}</span>
+      </div>`).join('');
+    }
+
+    function renderStats() {
+      const body = document.getElementById('statsBody');
+      if (!body || !body.classList.contains('open')) return;
+      const logs = loadLogs().filter(l => (l.type === 'BREW' || l.type === 'COLD') && typeof l.date === 'string');
+      if (!logs.length) {
+        body.innerHTML = `<div class="leaf-meta" style="margin-top:10px;">아직 통계를 낼 우림·냉침 기록이 없습니다.</div>`;
+        return;
+      }
+      const brew = logs.filter(l => l.type === 'BREW').length;
+      const scored = logs.filter(l => Number(l.avg) > 0);
+      const avgAll = scored.length ? (scored.reduce((a, l) => a + Number(l.avg), 0) / scored.length).toFixed(1) : '-';
+      const curMonth = getTodayStr().slice(0, 7);
+      const monthCnt = logs.filter(l => l.date.startsWith(curMonth)).length;
+
+      const byTea = {};
+      scored.forEach(l => {
+        const k = String(l.teaName || '').trim();
+        if (!k) return;
+        if (!byTea[k]) byTea[k] = { n: 0, sum: 0 };
+        byTea[k].n++; byTea[k].sum += Number(l.avg);
+      });
+      const teaRows = Object.entries(byTea).map(([k, v]) => ({ label: k, value: v.sum / v.n, n: v.n }))
+        .sort((a, b) => b.value - a.value || b.n - a.n).slice(0, 5);
+
+      const fc = {};
+      logs.forEach(l => (l.flavorNotes || []).forEach(w => { fc[w] = (fc[w] || 0) + 1; }));
+      const flavorTop = Object.entries(fc).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const labelToCat = {};
+      ALL_FLAVOR_NOTES.forEach(n => { labelToCat[n.label] = n.catName; });
+      const cc = {};
+      Object.entries(fc).forEach(([w, n]) => { const c = labelToCat[w] || '기타'; cc[c] = (cc[c] || 0) + n; });
+      const catRows = Object.entries(cc).map(([k, v]) => ({ label: k, value: v })).sort((a, b) => b.value - a.value).slice(0, 8);
+
+      const months = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+      }
+      const monthRows = months.map(m => ({ label: m, value: logs.filter(l => l.date.startsWith(m)).length }));
+
+      body.innerHTML = `
+        <div class="stat-grid" style="margin-top:12px;">
+          <div class="stat-box"><b>${logs.length}</b><span>우림 ${brew} · 냉침 ${logs.length - brew}</span></div>
+          <div class="stat-box"><b>★ ${avgAll}</b><span>전체 평균 점수</span></div>
+          <div class="stat-box"><b>${monthCnt}</b><span>이번 달 기록</span></div>
+        </div>
+        <div class="stat-sec">🍵 평균 점수 높은 차 TOP ${teaRows.length}</div>
+        ${teaRows.length ? barRows(teaRows, r => `★ ${r.value.toFixed(1)} · ${r.n}회`) : '<div class="leaf-meta">점수가 있는 기록이 없습니다.</div>'}
+        <div class="stat-sec">👃 자주 고른 맛 단어</div>
+        ${flavorTop.length ? `<div style="display:flex; flex-wrap:wrap; gap:5px;">${flavorTop.map(([w, n]) => {
+          const c = getFlavorStyle(w);
+          return `<span class="flavor-chip-mini" style="background:${c.bg}; color:${c.fg};">${esc(w)} ×${n}</span>`;
+        }).join('')}</div>` : '<div class="leaf-meta">고른 맛 단어가 아직 없습니다.</div>'}
+        <div class="stat-sec">🗂 맛 카테고리 분포</div>
+        ${catRows.length ? barRows(catRows, r => `${r.value}회`) : '<div class="leaf-meta">고른 맛 단어가 아직 없습니다.</div>'}
+        <div class="stat-sec">📅 최근 6개월 기록 수</div>
+        ${barRows(monthRows, r => `${r.value}건`)}
+      `;
+    }
+
+    // ==================== 10. 탭 전환 & 초기화 ====================
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+      const panel = document.getElementById('tab-' + tab);
+      if (panel) {
+        panel.classList.add('active');
+      } else {
+        document.getElementById('tab-brew')?.classList.add('active');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else {
+        const t = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+        if (t) t.classList.add('active');
+      }
+
+      if (tab === 'recipes') renderRecipeHub();
+      if (tab === 'leaves') renderLeaves();
+      if (tab === 'archive') renderArchive();
+      if (tab === 'cold') window.scrollTo({ top: 0 });
+    }
+    function switchTabByName(tab) { switchTab(tab, null); }
+
+    buildSliders('brSliders', BR_METRICS, 'br', 'brAvgScore');
+    buildSliders('cbSliders', CB_METRICS, 'cb', 'cbAvgScore');
+    renderCbChips();
+    renderLeafChips();
+    renderLeaves();
+    selectRecipe(getAllRecipes()[0].code);
+    renderFlavorPreviews();
+    refreshMonthFilter();
+    document.getElementById('lowStockG').value = getLowStockG();
+    renderNotices();
+
+    // 설치형 웹앱: 오프라인 캐시 + 브라우저가 기록을 임의로 지우지 않도록 요청
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
+    if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
+  </script>
+</body>
+</html>
